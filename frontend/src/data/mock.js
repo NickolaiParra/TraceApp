@@ -27,7 +27,7 @@ export const cuentasDemo = {
   desactivada: 'paula.diaz@allianz.co',
 }
 
-// Catálogo de áreas. Cada área define su prefijo, que forma el ID de sus tareas (MK-201, MK-202…).
+// Áreas de ejemplo (solo con VITE_DATOS_DEMO=true). Cada área define su prefijo, que forma el ID de sus tareas (MK-201, MK-202…).
 // Se administra desde Usuarios › Áreas.
 export const areas = [
   { id: 1, nombre: 'Calidad de Vida', prefijo: 'CV', activo: true },

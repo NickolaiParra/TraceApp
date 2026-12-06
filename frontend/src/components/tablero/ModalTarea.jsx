@@ -61,7 +61,8 @@ export default function ModalTarea({ base, tipos, areas, responsables, usuarioId
         <div className="form-rejilla">
           <CampoTexto etiqueta="Nombre de la tarea *" className="form-rejilla__ancho" value={datos.nombre} onChange={set('nombre')} placeholder="Ej.: Campaña de seguridad vial" data-autofocus />
           <CampoTexto etiqueta="Fecha de entrega *" tipo="date" value={datos.fechaLimite} onChange={set('fechaLimite')} />
-          <Selector etiqueta="Área solicitante *" placeholder="Selecciona el área" ayuda="El ID se asigna según el área"
+          <Selector etiqueta="Área solicitante *" placeholder={areas.length ? 'Selecciona el área' : 'No hay áreas registradas'}
+            ayuda={areas.length ? 'El ID se forma con el prefijo del área' : 'Crea las áreas en Usuarios › Áreas'} disabled={!areas.length}
             opciones={areas.map((a) => ({ valor: a.prefijo, texto: `${a.prefijo} · ${a.nombre}` }))} value={datos.area} onChange={set('area')} />
           <Selector etiqueta="Tipo de entregable *" placeholder="Selecciona el tipo"
             opciones={tipos.map((t) => ({ valor: t.nombre, texto: t.nombre }))} value={datos.tipo} onChange={set('tipo')} />

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Encabezado, { Pie } from '../../layout/Encabezado'
 import Boton from '../../components/Boton'
 import { ModalExito } from '../../components/Modal'
@@ -102,8 +102,17 @@ export default function TableroAllianz() {
       ) : tareas.length === 0 ? (
         <div className="vacio vacio--tablero">
           <strong>Aún no hay tareas</strong>
-          <p>Crea la primera tarea para que la agencia la reciba en su tablero.</p>
-          <Boton onClick={() => setModal({ tipo: 'nueva' })}><span aria-hidden="true">+</span> Nueva tarea</Boton>
+          {areas.length ? (
+            <>
+              <p>Crea la primera tarea para que la agencia la reciba en su tablero.</p>
+              <Boton onClick={() => setModal({ tipo: 'nueva' })}><span aria-hidden="true">+</span> Nueva tarea</Boton>
+            </>
+          ) : (
+            <>
+              <p>Antes de crear tareas, registra las áreas solicitantes y su prefijo en Usuarios › Áreas.</p>
+              <Link className="btn btn--primario" to="/allianz/usuarios">Ir a Usuarios</Link>
+            </>
+          )}
         </div>
       ) : esMovil ? (
         <div className="lista-prioridad">
@@ -156,7 +165,7 @@ export default function TableroAllianz() {
       )}
 
       <div className="leyenda">
-        <p><strong>Prefijos:</strong> {areas.map((a) => `${a.prefijo} ${a.nombre}`).join(' · ')}</p>
+        {areas.length > 0 && <p><strong>Prefijos:</strong> {areas.map((a) => `${a.prefijo} ${a.nombre}`).join(' · ')}</p>}
         <p className="leyenda__fila"><strong>SLA:</strong> <EtiquetaSla sla="en_tiempo" /> <EtiquetaSla sla="por_vencer" /> <EtiquetaSla sla="vencida" /></p>
         <p className="leyenda__fila">
           <strong>Prioridad:</strong>

@@ -51,6 +51,8 @@ const copia = (x) => structuredClone(x)
 export const DATOS_DEMO = import.meta.env.VITE_DATOS_DEMO === 'true'
 let tareas = DATOS_DEMO ? copia(datos.tareas) : []
 const detalles = DATOS_DEMO ? copia(datos.detalles) : {}
+// Sin datos de ejemplo no hay áreas: se crean desde Usuarios › Áreas.
+let areas = DATOS_DEMO ? copia(datos.areas) : []
 
 const nombreUsuario = (id) => datos.usuarios.find((u) => u.id === id)?.nombre ?? ''
 
@@ -92,7 +94,7 @@ export async function contarNoLeidas(rol) {
 // GET /areas · catálogo de áreas con su prefijo
 export async function listarAreas() {
   await espera(100)
-  return copia(datos.areas.filter((a) => a.activo))
+  return copia(areas.filter((a) => a.activo))
 }
 
 // El ID de la tarea se forma con el prefijo del área y un consecutivo propio de esa área.
