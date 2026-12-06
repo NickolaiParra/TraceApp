@@ -349,6 +349,25 @@ def tabla(data, widths, zebra=True):
     return t
 
 
+def captura_par(cid, ancho_esc, ancho_mov, alto_max):
+    """Capturas de escritorio y móvil de una vista o ventana, si existen."""
+    caps = []
+    for sufijo, ancho in (("", ancho_esc), ("-movil", ancho_mov)):
+        ruta = os.path.join(CAPTURAS, f"{cid}{sufijo}.png")
+        if os.path.exists(ruta):
+            img = Image(ruta)
+            img.drawWidth, img.drawHeight = ancho, img.imageHeight * ancho / img.imageWidth
+            if img.drawHeight > alto_max:
+                f = alto_max / img.drawHeight
+                img.drawWidth, img.drawHeight = img.drawWidth * f, alto_max
+            caps.append(img)
+    if not caps:
+        return None
+    t = Table([caps], colWidths=[c.drawWidth + 0.4 * cm for c in caps], hAlign="LEFT")
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
+    return t
+
+
 def ficha(v):
     vid, nombre, rol, tipo, prop, cont, acc, est, hu, frames = v
     rows = [
@@ -373,20 +392,8 @@ def ficha(v):
         ("LEFTPADDING", (0, 0), (-1, -1), 5),
     ]))
     partes = [KeepTogether([Paragraph(f"{vid} · {nombre}", h3), t])]
-    caps = []
-    for sufijo, ancho in (("", 12.8 * cm), ("-movil", 4.6 * cm)):
-        ruta = os.path.join(CAPTURAS, f"{vid}{sufijo}.png")
-        if os.path.exists(ruta):
-            img = Image(ruta)
-            esc = ancho / img.imageWidth
-            img.drawWidth, img.drawHeight = ancho, img.imageHeight * esc
-            if img.drawHeight > 18 * cm:
-                f = 18 * cm / img.drawHeight
-                img.drawWidth, img.drawHeight = img.drawWidth * f, 18 * cm
-            caps.append(img)
-    if caps:
-        c = Table([caps], colWidths=[c.drawWidth + 0.4 * cm for c in caps], hAlign="LEFT")
-        c.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
+    c = captura_par(vid, 12.8 * cm, 4.6 * cm, 18 * cm)
+    if c:
         partes += [Spacer(1, 4), c]
     partes.append(Spacer(1, 10))
     return partes
@@ -417,8 +424,8 @@ def main(out):
     s.append(Paragraph(
         "TraceApp tiene <b>22 vistas</b> (las pestañas del detalle de tarea se cuentan por separado porque cada una es un "
         "frame propio) y <b>15 ventanas emergentes</b> (modales, confirmaciones y menús). Todas, para los cuatro roles, tienen "
-        "versión de escritorio (1440 px) y versión móvil (390 px). Cuando una vista tiene capturas de la aplicación, se "
-        "muestran debajo de su ficha.", body))
+        "versión de escritorio (1440 px) y versión móvil (390 px). Cuando una vista o ventana tiene capturas de la "
+        "aplicación, se muestran debajo de su ficha.", body))
 
     s.append(Paragraph("1. Inventario", h2))
     data = [[P(h, head) for h in ["ID", "Vista", "Rol", "Tipo"]]]
@@ -470,6 +477,10 @@ def main(out):
     for m in M:
         data.append([P(m[0]), P(m[1], cellb), P(m[4]), P(m[5])])
     s.append(tabla(data, [1.4 * cm, 3.8 * cm, 10.4 * cm, 2.4 * cm]))
+    for m in M:
+        caps = captura_par(m[0], 11.5 * cm, 4.6 * cm, 12 * cm)
+        if caps:
+            s.append(KeepTogether([Paragraph(f"{m[0]} · {m[1]}", h3), caps, Spacer(1, 8)]))
 
     s.append(Paragraph("5. Versión móvil (390 px)", h2))
     s.append(Paragraph(

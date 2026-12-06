@@ -3,10 +3,15 @@ import RutaProtegida from './auth/RutaProtegida'
 import AppLayout from './layout/AppLayout'
 import Login from './views/comun/Login'
 import VistaPendiente from './views/comun/VistaPendiente'
+import TableroAllianz from './views/allianz/TableroAllianz'
+
+// Vistas ya construidas; el resto muestra un marcador hasta su módulo.
+const VISTAS = { '/allianz/tablero': TableroAllianz }
 
 const RUTAS = {
   administrador_allianz: [
     ['/allianz/tablero', 'Tablero de tareas - Allianz', 'Allianz · Seguimiento de producción audiovisual', 'M1'],
+    ['/allianz/tareas/:id', 'Detalle de tarea', 'Allianz · Resumen, brief, seguimiento y comunicación', 'M2'],
     ['/allianz/metricas', 'Métricas', 'Administrador Allianz · Todas las áreas y todas las tareas', 'M7'],
     ['/allianz/usuarios', 'Usuarios', 'Administrador Allianz · Crear cuentas, asignar rol y área, y desactivar accesos', 'M8'],
   ],
@@ -31,9 +36,10 @@ export default function App() {
       {Object.entries(RUTAS).map(([rol, rutas]) => (
         <Route key={rol} element={<RutaProtegida rol={rol} />}>
           <Route element={<AppLayout />}>
-            {rutas.map(([ruta, titulo, subtitulo, modulo]) => (
-              <Route key={ruta} path={ruta} element={<VistaPendiente titulo={titulo} subtitulo={subtitulo} modulo={modulo} />} />
-            ))}
+            {rutas.map(([ruta, titulo, subtitulo, modulo]) => {
+              const Vista = VISTAS[ruta]
+              return <Route key={ruta} path={ruta} element={Vista ? <Vista /> : <VistaPendiente titulo={titulo} subtitulo={subtitulo} modulo={modulo} />} />
+            })}
           </Route>
         </Route>
       ))}
