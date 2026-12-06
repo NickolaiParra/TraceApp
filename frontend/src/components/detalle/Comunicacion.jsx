@@ -138,6 +138,7 @@ function ListaNotas({ notas, nombreDe, cargoDe }) {
                 <Avatar nombre={nombreDe(n.autor)} />
                 <div>
                   <p className="burbuja__autor"><strong>{nombreDe(n.autor)}</strong><span className="texto-pequeno">{cargoDe(n.autor)}</span><time dateTime={n.fecha}>{fechaCorta(n.fecha)}</time></p>
+                  {n.resultado && <p className={`resultado-revision resultado-revision--${n.resultado}`}>{n.resultado === 'visto_bueno' ? 'Visto bueno' : 'Ajustes sugeridos'}{n.version ? ` · v${n.version}` : ''}</p>}
                   <p className="notas__texto">{n.texto}</p>
                 </div>
               </li>

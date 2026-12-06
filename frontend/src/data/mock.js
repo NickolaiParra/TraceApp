@@ -147,13 +147,16 @@ export const detalles = {
     ],
     // Notas privadas que envía el Jefe de área al responder la revisión (solo lectura para Allianz).
     notas: [
-      { autor: 6, fecha: '2026-11-06T09:40', ronda: 3, texto: '1. Revisar el contraste del texto en la pieza.\n2. Ajustar la duración final.' },
+      { autor: 6, fecha: '2026-11-06T09:40', ronda: 3, version: 3, resultado: 'ajustes', texto: '1. Revisar el contraste del texto en la pieza.\n2. Ajustar la duración final.' },
     ],
     // Notas internas entre administradores de Allianz.
     notasInternas: [
       { autor: 12, fecha: '2026-11-05T11:20', ronda: 3, texto: 'La adaptación 9:16 la pidió Marketing para el lanzamiento en redes del 10 nov.' },
     ],
-    revision: null,
+    // Envíos al Jefe de área y su respuesta (visto_bueno | ajustes). La nota queda en «notas».
+    revisiones: [
+      { jefe: 6, version: 3, ronda: 3, enviadaEn: '2026-11-06T09:30', enviadaPor: 1, indicaciones: 'Validar contraste y duración de la adaptación 9:16.', estado: 'ajustes', respondidaEn: '2026-11-06T09:40' },
+    ],
     // Paquete de ajustes en preparación (V-08), aún sin enviar.
     borrador: {
       causa: 'error_agencia',
@@ -162,4 +165,10 @@ export const detalles = {
       guardadoEn: '2026-11-06T09:55',
     },
   },
+}
+
+// Revisiones de ejemplo de las tareas que no tienen detalle propio.
+export const revisionesDemo = {
+  'MK-204': [{ jefe: 6, version: 2, ronda: 2, enviadaEn: '2026-11-05T10:00', enviadaPor: 1, indicaciones: 'Revisar el mensaje principal y el uso del logo.', estado: 'pendiente' }],
+  'MK-206': [{ jefe: 6, version: 1, ronda: 1, enviadaEn: '2026-11-03T09:00', enviadaPor: 12, indicaciones: '', estado: 'visto_bueno', respondidaEn: '2026-11-03T11:00' }],
 }

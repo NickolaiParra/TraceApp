@@ -25,7 +25,7 @@ import './agencia.css'
 
 const CLIENTE = 'Cliente Allianz'
 // Eventos internos de Allianz que la agencia no ve.
-const INTERNOS = [/^Enviada al Jefe de área/, /^Aprobación parcial/]
+const INTERNOS = [/^Enviada al Jefe de área/, /^Revisión del Jefe de área/, /^Aprobación parcial/]
 const TRANSICIONES = [
   ['inicio', 'en_proceso', 'Al iniciar la producción'],
   ['en_proceso', 'en_revision', 'Al enviar una entrega'],

@@ -8,6 +8,8 @@ import DetalleTareaAllianz from './views/allianz/DetalleTareaAllianz'
 import ConsolidarObservaciones from './views/allianz/ConsolidarObservaciones'
 import TableroAgencia from './views/agencia/TableroAgencia'
 import DetalleTareaAgencia from './views/agencia/DetalleTareaAgencia'
+import BandejaJefe from './views/jefe/BandejaJefe'
+import DetalleRevision from './views/jefe/DetalleRevision'
 
 // Vistas ya construidas; el resto muestra un marcador hasta su módulo.
 const VISTAS = {
@@ -16,6 +18,8 @@ const VISTAS = {
   '/allianz/tareas/:id/consolidar': ConsolidarObservaciones,
   '/agencia/tablero': TableroAgencia,
   '/agencia/tareas/:id/:pestana?': DetalleTareaAgencia,
+  '/jefe/bandeja': BandejaJefe,
+  '/jefe/tareas/:id': DetalleRevision,
 }
 
 const RUTAS = {
@@ -33,6 +37,7 @@ const RUTAS = {
   ],
   revisor: [
     ['/jefe/bandeja', 'Bandeja de revisión', 'Aquí solo aparecen las tareas que Allianz te envía para revisión', 'M5'],
+    ['/jefe/tareas/:id', 'Detalle de revisión', '', 'M5'],
     ['/jefe/metricas', 'Métricas', 'Jefe de área · Solo tareas que Allianz te envía', 'M7'],
   ],
   solicitante: [
