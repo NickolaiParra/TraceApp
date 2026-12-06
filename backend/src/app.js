@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const db = require('./config/db');
 const { migrar } = require('./db/migrar');
+const { crearAdminInicial } = require('./db/crearAdmin');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth.routes');
@@ -71,10 +72,15 @@ app.use((req, res) => {
 
 const PORT = process.env.PORT || 4000;
 
-// Aplica las migraciones pendientes (solo agregan tablas y columnas) y luego arranca
+// Aplica las migraciones pendientes (solo agregan tablas y columnas), crea el primer
+// administrador si es una instalación nueva con ADMIN_EMAIL y ADMIN_PASSWORD, y luego arranca
 migrar()
-  .then((aplicadas) => {
+  .then(async (aplicadas) => {
     if (aplicadas.length) console.log(`Migraciones aplicadas: ${aplicadas.join(', ')}`);
+    if (process.env.ADMIN_EMAIL) {
+      const { creado, motivo } = await crearAdminInicial();
+      if (creado) console.log(motivo);
+    }
   })
   .catch((error) => console.error('No se pudieron aplicar las migraciones:', error.message))
   .finally(() => {
