@@ -27,6 +27,14 @@ export const cuentasDemo = {
   desactivada: 'paula.diaz@allianz.co',
 }
 
+// Catálogo de áreas. Cada área define su prefijo, que forma el ID de sus tareas (MK-201, MK-202…).
+// Se administra desde Usuarios › Áreas.
+export const areas = [
+  { id: 1, nombre: 'Calidad de Vida', prefijo: 'CV', activo: true },
+  { id: 2, nombre: 'Marketing', prefijo: 'MK', activo: true },
+  { id: 3, nombre: 'Talento Humano', prefijo: 'TH', activo: true },
+]
+
 export const tiposEntregable = [
   { id: 1, nombre: 'Video corporativo', horasEntrega: 120, horasAjuste: 48, maxRondas: 3 },
   { id: 2, nombre: 'Video de campaña', horasEntrega: 120, horasAjuste: 48, maxRondas: 3 },

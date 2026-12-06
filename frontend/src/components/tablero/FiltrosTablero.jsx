@@ -1,5 +1,5 @@
 import Selector from '../Selector'
-import { AREAS, ESTADOS, PRIORIDADES } from '../../data/catalogos'
+import { ESTADOS, PRIORIDADES } from '../../data/catalogos'
 
 export const FILTROS_VACIOS = { texto: '', estado: '', area: '', prioridad: '', fecha: '', tipo: '', ocultarFinalizadas: false }
 
@@ -10,7 +10,7 @@ const OPC_FECHA = [
   { valor: 'despues', texto: 'Más de 7 días' },
 ]
 
-export default function FiltrosTablero({ filtros, setFiltros, tipos, total }) {
+export default function FiltrosTablero({ filtros, setFiltros, tipos, areas, total }) {
   const cambiar = (campo) => (e) => setFiltros({ ...filtros, [campo]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   return (
     <div className="filtros" role="search" aria-label="Filtrar tareas">
@@ -19,7 +19,7 @@ export default function FiltrosTablero({ filtros, setFiltros, tipos, total }) {
         <input id="buscar-tarea" className="campo__input" type="search" placeholder="Buscar por ID o nombre de tarea" value={filtros.texto} onChange={cambiar('texto')} />
       </div>
       <Selector etiqueta="Estado" placeholder="Todos" opciones={opciones(ESTADOS).filter((o) => !['rechazada', 'cerrada_incumplimiento'].includes(o.valor))} value={filtros.estado} onChange={cambiar('estado')} />
-      <Selector etiqueta="Área" placeholder="Todas" opciones={opciones(AREAS)} value={filtros.area} onChange={cambiar('area')} />
+      <Selector etiqueta="Área" placeholder="Todas" opciones={areas.map((a) => ({ valor: a.prefijo, texto: a.nombre }))} value={filtros.area} onChange={cambiar('area')} />
       <Selector etiqueta="Prioridad" placeholder="Todas" opciones={opciones(PRIORIDADES)} value={filtros.prioridad} onChange={cambiar('prioridad')} />
       <Selector etiqueta="Fecha límite" placeholder="Todas" opciones={OPC_FECHA} value={filtros.fecha} onChange={cambiar('fecha')} />
       <Selector etiqueta="Tipo" placeholder="Todos" opciones={tipos.map((t) => ({ valor: t.nombre, texto: t.nombre }))} value={filtros.tipo} onChange={cambiar('tipo')} />

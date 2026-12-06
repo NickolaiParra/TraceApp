@@ -69,8 +69,3 @@ export const CAUSAS_AJUSTE = {
   cambio_alcance: 'Cambio de alcance',
 }
 
-export const AREAS = {
-  CV: 'Calidad de Vida',
-  MK: 'Marketing',
-  TH: 'Talento Humano',
-}

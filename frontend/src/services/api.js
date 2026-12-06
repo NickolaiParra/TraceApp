@@ -72,10 +72,16 @@ export async function contarNoLeidas(rol) {
   return datos.notificacionesSinLeer[rol] ?? 0
 }
 
-function siguienteId(area) {
-  const numeros = tareas.filter((t) => t.id.startsWith(`${area}-`)).map((t) => Number(t.id.split('-')[1]))
-  const base = { CV: 100, MK: 200, TH: 300 }[area] ?? 100
-  return `${area}-${Math.max(base, ...numeros) + 1}`
+// GET /areas · catálogo de áreas con su prefijo
+export async function listarAreas() {
+  await espera(100)
+  return copia(datos.areas.filter((a) => a.activo))
+}
+
+// El ID de la tarea se forma con el prefijo del área y un consecutivo propio de esa área.
+function siguienteId(prefijo) {
+  const numeros = tareas.filter((t) => t.id.startsWith(`${prefijo}-`)).map((t) => Number(t.id.split('-')[1]))
+  return `${prefijo}-${Math.max(100, ...numeros) + 1}`
 }
 
 // POST /tareas · el servidor asigna el ID y la fecha de ingreso
