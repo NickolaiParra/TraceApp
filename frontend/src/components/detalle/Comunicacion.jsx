@@ -44,6 +44,7 @@ export function Chat({ tarea, nombreDe, rolDe, lado, destinatario, alEnviar }) {
     setAdjuntos((a) => [...a, ...nuevos.map((f) => ({
       nombre: f.name, tipo: f.name.split('.').pop().toUpperCase(),
       tamano: f.size > 1048576 ? `${(f.size / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(f.size / 1024))} KB`,
+      archivo: f,
     }))])
   }
   const enviar = async () => {
@@ -76,7 +77,7 @@ export function Chat({ tarea, nombreDe, rolDe, lado, destinatario, alEnviar }) {
                           <time dateTime={m.fecha}>{fechaCorta(m.fecha)}</time>
                         </p>
                         {m.texto && <p className="burbuja__texto">{m.texto}</p>}
-                        {m.adjuntos.map((a) => <Adjunto key={a.nombre} a={a} accion={<BotonDescarga nombre={a.nombre} />} />)}
+                        {m.adjuntos.map((a) => <Adjunto key={a.archivoId ?? a.nombre} a={a} accion={<BotonDescarga nombre={a.nombre} archivoId={a.archivoId} />} />)}
                       </div>
                     </li>
                   )
@@ -116,7 +117,7 @@ export function DocumentosChat({ tarea, nombreDe }) {
           {docs.map(({ m, ...a }, i) => (
             <li key={i}>
               <p className="rondas__cabecera"><strong>{m.ronda > 0 ? `Ronda de ajuste ${m.ronda}${m.version ? ` · v${m.version}` : ''}` : 'Sin ronda'}</strong><span className="texto-pequeno">{fechaCorta(m.fecha)}</span></p>
-              <BotonDescarga nombre={a.nombre} texto={a.nombre} />
+              <BotonDescarga nombre={a.nombre} texto={a.nombre} archivoId={a.archivoId} />
               <p className="texto-pequeno">{a.tipo} · {a.tamano} · Enviado por {nombreDe(m.autor)}</p>
             </li>
           ))}

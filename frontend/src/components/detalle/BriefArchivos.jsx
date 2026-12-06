@@ -1,15 +1,18 @@
 import { fechaHora } from '../../utils'
+import { urlDescarga } from '../../services/api'
 
-const descargar = (nombre) => () => {
-  // Sin backend todavía: se genera un archivo de texto como marcador de la descarga.
+const descargar = (nombre, archivoId) => async () => {
+  const enlace = archivoId ? await urlDescarga(archivoId).catch(() => null) : null
+  if (enlace) { window.open(enlace, '_blank', 'noopener'); return }
+  // Datos de prueba (sin archivo real): se genera un archivo de texto como marcador de la descarga.
   const url = URL.createObjectURL(new Blob([`Archivo de prueba: ${nombre}`], { type: 'text/plain' }))
   const a = Object.assign(document.createElement('a'), { href: url, download: nombre })
   a.click()
   URL.revokeObjectURL(url)
 }
 
-export function BotonDescarga({ nombre, texto = 'Descargar' }) {
-  return <button type="button" className="btn btn--enlace" onClick={descargar(nombre)} aria-label={`${texto} ${nombre}`}>{texto}</button>
+export function BotonDescarga({ nombre, texto = 'Descargar', archivoId = null }) {
+  return <button type="button" className="btn btn--enlace" onClick={descargar(nombre, archivoId)} aria-label={`${texto} ${nombre}`}>{texto}</button>
 }
 
 // Tarjeta «Última entrega» con el archivo más reciente.
@@ -27,7 +30,7 @@ export function UltimaEntrega({ tarea }) {
               <strong>{ultima.archivo}</strong>
               <span>{ultima.tipo} · {ultima.tamano} · Ronda de ajuste {ultima.ronda} · {tarea.estado === 'finalizado' ? 'Aprobada' : 'En revisión'}</span>
             </div>
-            <BotonDescarga nombre={ultima.archivo} />
+            <BotonDescarga nombre={ultima.archivo} archivoId={ultima.archivoId} />
           </div>
         </>
       ) : <p className="texto-sec">La agencia aún no ha cargado entregas.</p>}
@@ -65,7 +68,7 @@ export default function BriefArchivos({ tarea, nombreDe, cargadasPor = 'agencia'
             <>
               <p><strong>{tarea.brief.nombre}</strong></p>
               <p className="texto-pequeno">{tarea.brief.tipo} · {tarea.brief.tamano} · {fechaHora(tarea.fechaCreacion)} · {nombreDe(tarea.responsableAllianz)}</p>
-              <BotonDescarga nombre={tarea.brief.nombre} texto="Descargar documento original" />
+              <BotonDescarga nombre={tarea.brief.nombre} texto="Descargar documento original" archivoId={tarea.brief.archivoId} />
             </>
           ) : <p className="texto-sec">La tarea se creó sin documento de apoyo.</p>}
         </section>
@@ -86,7 +89,7 @@ export default function BriefArchivos({ tarea, nombreDe, cargadasPor = 'agencia'
                     <span>{e.descripcion}</span>
                     <span className="versiones__pie">
                       <span className="texto-pequeno">{i === 0 ? (tarea.estado === 'finalizado' ? 'Aprobada' : 'En revisión') : `Reemplazada por v${e.version + 1}`}</span>
-                      <BotonDescarga nombre={e.archivo} />
+                      <BotonDescarga nombre={e.archivo} archivoId={e.archivoId} />
                     </span>
                   </li>
                 ))}

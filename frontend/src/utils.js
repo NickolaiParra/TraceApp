@@ -20,6 +20,9 @@ export function fechaCorta(iso) {
   return `${d} ${MESES[Number(m) - 1]}${iso.length > 10 ? ` · ${iso.slice(11, 16)}` : ''}`
 }
 
+// Valor de un <select> → id: número con los datos de prueba, UUID (texto) con el backend.
+export const idDe = (valor) => (/^\d+$/.test(String(valor)) ? Number(valor) : valor)
+
 // Horas completas entre dos fechas ISO locales.
 export function horasEntre(desde, hasta) {
   return Math.max(0, Math.floor((new Date(hasta) - new Date(desde)) / 3600000))

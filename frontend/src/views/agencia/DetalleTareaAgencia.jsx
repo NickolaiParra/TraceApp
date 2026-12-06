@@ -159,7 +159,7 @@ export default function DetalleTareaAgencia() {
               <>
                 <p><strong>{tarea.brief.nombre}</strong></p>
                 <p className="texto-pequeno">{tarea.brief.tipo} · {tarea.brief.tamano} · {fechaHora(tarea.fechaCreacion)} · {CLIENTE}</p>
-                <BotonDescarga nombre={tarea.brief.nombre} texto="Descargar documento original" />
+                <BotonDescarga nombre={tarea.brief.nombre} texto="Descargar documento original" archivoId={tarea.brief.archivoId} />
               </>
             ) : <p className="texto-sec">La tarea se creó sin documento de apoyo.</p>}
           </section>

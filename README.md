@@ -50,7 +50,7 @@ Una tarea también puede terminar como `rechazada` (la agencia la devuelve antes
 | Capa | Tecnología |
 |---|---|
 | Frontend | SPA en React, con componentes organizados en átomos, organismos y vistas por rol |
-| Backend | Node.js con Express (API REST bajo `/api/v1`, 54 endpoints) |
+| Backend | Node.js con Express (API REST bajo `/api/v1`, 55 endpoints) |
 | Base de datos | PostgreSQL alojada en Neon, con claves UUID, tipos ENUM propios y bitácora de eventos |
 | Archivos | URLs prefirmadas: disco local en desarrollo o cualquier servicio compatible con S3 (MinIO, R2, AWS S3) |
 | Despliegue | Docker Compose, Nginx como proxy inverso y TLS con Let's Encrypt |
@@ -99,19 +99,19 @@ Reglas operativas relevantes en la base y el backend:
 
 ## Endpoints (API REST bajo `/api/v1`)
 
-La API expone 54 endpoints bajo el prefijo `/api/v1` (además de `GET /health`). Todos exigen `Authorization: Bearer <token>` salvo el inicio de sesión. Roles: `ADM` Administrador Allianz, `AGE` Agencia, `REV` Jefe de área (revisor), `SOL` Solicitante.
+La API expone 55 endpoints bajo el prefijo `/api/v1` (además de `GET /health`). Todos exigen `Authorization: Bearer <token>` salvo el inicio de sesión. Roles: `ADM` Administrador Allianz, `AGE` Agencia, `REV` Jefe de área (revisor), `SOL` Solicitante.
 
 | Módulo | Endpoints |
 |---|---|
 | Sesión (3) | `POST /auth/login` · `GET /auth/me` · `POST /auth/logout` |
-| Usuarios, ADM (4) | `GET /usuarios?rol&activo&area_id` · `POST /usuarios` · `PATCH /usuarios/:id` · `PATCH /usuarios/:id/estado` |
+| Usuarios (4) | `GET /usuarios?rol&activo&area_id` (todos los roles, datos reducidos fuera del ADM) · `POST /usuarios` · `PATCH /usuarios/:id` · `PATCH /usuarios/:id/estado` |
 | Áreas (4) | `GET /areas` (`?todas=true` para ADM) · `POST /areas` · `PATCH /areas/:id` · `PATCH /areas/:id/estado` |
 | Tipos de entregable (4) | `GET /tipos-entregable` (`?activos=true`) · `POST /tipos-entregable` · `PATCH /tipos-entregable/:id` · `PATCH /tipos-entregable/:id/estado` |
 | Proyectos (4) | `GET /proyectos` · `GET /proyectos/:id` · `POST /proyectos` · `PATCH /proyectos/:id` |
 | Tareas (11) | `GET /tareas?estado&prioridad&responsable_id&area_id&anio&q&cursor` · `POST /tareas` · `GET /tareas/:id` · `PATCH /tareas/:id/prioridad` · `POST /tareas/:id/aceptar` · `POST /tareas/:id/rechazar` · `POST /tareas/:id/reenviar` · `POST /tareas/:id/estado` · `POST /tareas/:id/sla/pausar` · `POST /tareas/:id/sla/reanudar` · `POST /tareas/:id/cancelar` |
 | Chat, notas e historial (5) | `GET /tareas/:id/comentarios` · `POST /tareas/:id/comentarios` · `GET /tareas/:id/notas-internas` · `POST /tareas/:id/notas-internas` · `GET /tareas/:id/historial` |
 | Archivos (4) | `POST /tareas/:id/archivos` · `GET /tareas/:id/archivos` · `GET /archivos/:id/url` · `DELETE /archivos/:id` |
-| Revisión y cierre (9) | `POST /tareas/:id/asignar-revisores` · `GET /tareas/:id/revisiones` · `PUT /tareas/:id/revision` · `GET /tareas/:id/ajustes/borrador` · `PUT /tareas/:id/ajustes/borrador` · `DELETE /tareas/:id/ajustes/borrador` · `POST /tareas/:id/ajustes` · `POST /tareas/:id/aprobar` · `POST /tareas/:id/cerrar-incumplimiento` |
+| Revisión y cierre (10) | `GET /revisiones?tarea_id` (bandeja del Jefe de área) · `POST /tareas/:id/asignar-revisores` · `GET /tareas/:id/revisiones` · `PUT /tareas/:id/revision` · `GET /tareas/:id/ajustes/borrador` · `PUT /tareas/:id/ajustes/borrador` · `DELETE /tareas/:id/ajustes/borrador` · `POST /tareas/:id/ajustes` · `POST /tareas/:id/aprobar` · `POST /tareas/:id/cerrar-incumplimiento` |
 | Indicadores (3) | `GET /indicadores/volumen` · `GET /indicadores/tiempos` · `GET /indicadores/rondas` |
 | Notificaciones (3) | `GET /notificaciones` · `PATCH /notificaciones/:id/leer` · `PATCH /notificaciones/leer-todas` |
 
@@ -121,6 +121,8 @@ Reglas que aplica el servidor:
 - El solicitante ve las tareas de su área. La agencia ve las tareas asignadas a ella, con los nombres internos de Allianz enmascarados, y no recibe notas internas, revisiones ni el borrador de ajustes.
 - Subir un archivo tiene dos pasos: `POST /tareas/:id/archivos` registra la versión y devuelve `upload_url`; el cliente envía el contenido con `PUT` a esa URL antes de 15 minutos. `GET /archivos/:id/url` devuelve el enlace temporal de descarga.
 - El prefijo de un área y el nombre de un tipo de entregable no se pueden cambiar cuando ya tienen tareas. Nadie puede cambiar su propio rol ni desactivar su propia cuenta.
+- Al aceptar, la tarea pasa a `inicio` y arranca el SLA; la agencia la mueve a `en_proceso` al iniciar la producción. Cada acción del flujo genera las notificaciones de quien debe actuar.
+- El historial lo consultan todos los roles: la agencia no ve notas internas ni envíos a revisores, y el solicitante tampoco ve el chat.
 - Los errores de validación responden `400` con `errores` por campo, por ejemplo `{ ok: false, error: "Revisa los campos marcados", errores: { prefijo: "…" } }`.
 
 ## Estructura del repositorio

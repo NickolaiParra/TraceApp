@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { iniciarSesion, usuarioActual } from '../services/api'
+import { cerrarSesion, iniciarSesion, usuarioActual } from '../services/api'
 
 const SesionContext = createContext(null)
 const CLAVE = 'traceapp.token'
@@ -25,6 +25,7 @@ export function SesionProvider({ children }) {
   }, [])
 
   const salir = useCallback(() => {
+    cerrarSesion()
     sessionStorage.removeItem(CLAVE)
     setUsuario(null)
   }, [])

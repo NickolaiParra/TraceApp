@@ -53,15 +53,16 @@ export default function DetalleRevision() {
   const areaNombre = areas.find((a) => a.prefijo === tarea.area)?.nombre ?? tarea.area
   const notaObligatoria = resultado === 'ajustes'
   const valida = resultado && (!notaObligatoria || nota.trim())
+  const v = revision.version ? `v${revision.version}` : 'sin archivo'
   const info = [
     ['Área', areaNombre],
     ['Tipo de entregable', tarea.tipo],
     ['Enviada por', 'Allianz'],
     ['Fecha de envío', fechaHora(revision.enviadaEn)],
     ['Fecha límite', fechaHora(tarea.fechaLimite)],
-    ['Ronda de ajuste actual', `Ronda de ajuste ${revision.ronda} · Entrega v${revision.version}`],
+    ['Ronda de ajuste actual', `Ronda de ajuste ${revision.ronda} · Entrega ${v}`],
     ['Tu revisión', pendiente ? 'Pendiente' : textoRevision(revision).split(' · ')[0]],
-    [pendiente ? 'Versión a revisar' : 'Versión revisada', `v${revision.version}`],
+    [pendiente ? 'Versión a revisar' : 'Versión revisada', v],
   ]
 
   const enviar = async () => {
@@ -88,7 +89,7 @@ export default function DetalleRevision() {
             </dl>
           </section>
           <section className="tarjeta" aria-labelledby="entrega">
-            <h2 id="entrega" className="tarjeta__titulo">{pendiente ? 'Entrega para revisión' : 'Entrega revisada'} · v{revision.version}</h2>
+            <h2 id="entrega" className="tarjeta__titulo">{pendiente ? 'Entrega para revisión' : 'Entrega revisada'} · {v}</h2>
             <p>{pendiente ? 'Allianz envió esta entrega para tu revisión. Revisa el archivo y registra tu respuesta.' : (entrega?.resumen ?? entrega?.descripcion)}</p>
             {revision.indicaciones && <p className="alerta alerta--info indicaciones"><strong>Indicaciones de Allianz:</strong> {revision.indicaciones}</p>}
             {entrega ? (
@@ -98,7 +99,7 @@ export default function DetalleRevision() {
                   <strong>{entrega.archivo}</strong>
                   <span>{entrega.tipo} · {entrega.tamano} · Ronda de ajuste {entrega.ronda} · {tarea.estado === 'finalizado' ? 'Aprobada' : 'En revisión'}</span>
                 </div>
-                <BotonDescarga nombre={entrega.archivo} texto="Ver archivo" />
+                <BotonDescarga nombre={entrega.archivo} texto="Ver archivo" archivoId={entrega.archivoId} />
               </div>
             ) : <p className="texto-sec">La entrega no tiene archivo asociado.</p>}
           </section>
@@ -148,7 +149,7 @@ export default function DetalleRevision() {
       <Pie izquierda="Allianz · Jefe de área · Seguimiento de producción audiovisual" derecha={`Actualizado: ${fechaHora(ahora())}`} />
 
       {confirmar && (
-        <Modal titulo="Enviar revisión" subtitulo={`${tarea.id} · ${tarea.nombre} · Entrega v${revision.version} · Ronda de ajuste ${revision.ronda}`} alCerrar={cerrar} ancho="sm"
+        <Modal titulo="Enviar revisión" subtitulo={`${tarea.id} · ${tarea.nombre} · Entrega ${v} · Ronda de ajuste ${revision.ronda}`} alCerrar={cerrar} ancho="sm"
           pie={<>
             <Boton variante="secundario" onClick={cerrar}>Cancelar</Boton>
             <Boton cargando={enviando} textoCargando="Enviando…" onClick={enviar}>Confirmar envío</Boton>

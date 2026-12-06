@@ -5,7 +5,7 @@ import Boton from '../../components/Boton'
 import CampoTexto from '../../components/CampoTexto'
 import Icono from '../../components/Icono'
 import { useSesion } from '../../auth/SesionContext'
-import { CLAVE_DEMO, cuentaDemo } from '../../services/api'
+import { CLAVE_DEMO, DATOS_DEMO, cuentaDemo } from '../../services/api'
 import { ROLES } from '../../data/catalogos'
 import './login.css'
 
@@ -121,7 +121,7 @@ export default function Login() {
           </p>
         </form>
 
-        <section className="login__demo" aria-labelledby="titulo-demo">
+        {DATOS_DEMO && <section className="login__demo" aria-labelledby="titulo-demo">
           <h2 id="titulo-demo" className="login__demo-titulo">Acceso de demostración · Entrar como</h2>
           <div className="login__demo-roles">
             {DEMO.map((d) => (
@@ -138,7 +138,7 @@ export default function Login() {
               Ver cuenta desactivada
             </Boton>
           </div>
-        </section>
+        </section>}
       </div>
     </div>
   )

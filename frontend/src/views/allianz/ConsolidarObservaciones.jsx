@@ -104,6 +104,7 @@ export default function ConsolidarObservaciones() {
     setAdjuntos((a) => [...a, ...nuevos.map((f) => ({
       nombre: f.name, tipo: f.name.split('.').pop().toUpperCase(),
       tamano: f.size > 1048576 ? `${(f.size / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(f.size / 1024))} KB`,
+      archivo: f,
     }))])
   }
   const guardar = async () => {

@@ -1,11 +1,13 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const db = require('../config/db');
-const { verificarToken, permitirRoles } = require('../middleware/auth.middleware');
+const { verificarToken, permitirRoles, enmascararNombre } = require('../middleware/auth.middleware');
 
 const router = express.Router();
 
-router.use(verificarToken, permitirRoles('ADM'));
+// El listado lo consultan todos los roles (con datos reducidos); el resto es solo del ADM.
+router.use(verificarToken);
+router.use((req, res, next) => (req.method === 'GET' && req.path === '/' ? next() : permitirRoles('ADM')(req, res, next)));
 
 const ROLES = ['ADM', 'AGE', 'REV', 'SOL'];
 const ROLES_CON_AREA = ['REV', 'SOL'];
@@ -33,7 +35,8 @@ const resolverArea = async ({ area_id, area }) => {
   return null;
 };
 
-// 4. GET /api/v1/usuarios?rol=REV&activo=true&area_id=… (ADM)
+// 4. GET /api/v1/usuarios?rol=REV&activo=true&area_id=… (ADM completo; los demás roles reciben solo
+// id, nombre, rol, cargo, área y estado, y la agencia ve a las personas de Allianz como «Cliente Allianz»)
 router.get('/', async (req, res) => {
   try {
     const { rol, activo, area_id } = req.query;
@@ -56,7 +59,19 @@ router.get('/', async (req, res) => {
     const where = filtros.length ? `WHERE ${filtros.join(' AND ')}` : '';
     const { rows } = await db.query(`${SELECT_USUARIO} ${where} ORDER BY u.nombre ASC`, valores);
 
-    res.json({ ok: true, data: rows });
+    if (req.user.rol === 'ADM') return res.json({ ok: true, data: rows });
+
+    const data = rows.map((u) => ({
+      id: u.id,
+      nombre: enmascararNombre(u.nombre, u.rol, req.user.rol),
+      rol: u.rol,
+      cargo: req.user.rol === 'AGE' && u.rol !== 'AGE' ? null : u.cargo,
+      area_id: u.area_id,
+      area_prefijo: u.area_prefijo,
+      area_nombre: u.area_nombre,
+      activo: u.activo
+    }));
+    res.json({ ok: true, data });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }
@@ -115,10 +130,20 @@ router.patch('/:id', async (req, res) => {
     const esPropio = actual.id === req.user.id;
 
     if (rol !== undefined && !ROLES.includes(rol)) {
-      return res.status(400).json({ ok: false, error: 'Rol no válido' });
+      return res.status(400).json({ ok: false, error: 'Rol no válido', errores: { rol: 'Selecciona un rol válido.' } });
     }
     if (esPropio && rol !== undefined && rol !== actual.rol) {
-      return res.status(400).json({ ok: false, error: 'No puedes cambiar tu propio rol' });
+      return res.status(400).json({ ok: false, error: 'No puedes cambiar tu propio rol', errores: { rol: 'No puedes cambiar tu propio rol.' } });
+    }
+    const correo = req.body.email !== undefined ? String(req.body.email).trim().toLowerCase() : null;
+    if (correo !== null) {
+      if (!CORREO_VALIDO.test(correo)) {
+        return res.status(400).json({ ok: false, error: 'Revisa los campos marcados', errores: { email: 'El correo no es válido.' } });
+      }
+      const existe = await db.query('SELECT 1 FROM usuario WHERE lower(email) = $1 AND id <> $2', [correo, req.params.id]);
+      if (existe.rows.length) {
+        return res.status(409).json({ ok: false, error: 'Revisa los campos marcados', errores: { email: 'Ya existe una cuenta con este correo.' } });
+      }
     }
     if (esPropio && activo === false) {
       return res.status(400).json({ ok: false, error: 'No puedes desactivar tu propia cuenta' });
@@ -138,13 +163,14 @@ router.patch('/:id', async (req, res) => {
     }
     const areaIdFinal = cambiaArea ? (area?.id ?? null) : actual.area_id;
     if (ROLES_CON_AREA.includes(rolFinal) && !areaIdFinal) {
-      return res.status(400).json({ ok: false, error: 'El área es obligatoria para este rol' });
+      return res.status(400).json({ ok: false, error: 'El área es obligatoria para este rol', errores: { area_id: 'El área es obligatoria para este rol.' } });
     }
 
     const password_hash = password !== undefined ? await bcrypt.hash(password, 10) : null;
     await db.query(
       `UPDATE usuario
        SET nombre        = COALESCE($1, nombre),
+           email         = COALESCE($9, email),
            rol           = $2,
            cargo         = COALESCE($3, cargo),
            activo        = COALESCE($4, activo),
@@ -152,7 +178,7 @@ router.patch('/:id', async (req, res) => {
            area          = CASE WHEN $8 THEN (SELECT nombre FROM area WHERE id = $5) ELSE area END,
            password_hash = COALESCE($6, password_hash)
        WHERE id = $7`,
-      [nombre ?? null, rolFinal, cargo ?? null, activo ?? null, areaIdFinal, password_hash, req.params.id, cambiaArea]
+      [nombre ?? null, rolFinal, cargo ?? null, activo ?? null, areaIdFinal, password_hash, req.params.id, cambiaArea, correo]
     );
 
     const { rows } = await db.query(`${SELECT_USUARIO} WHERE u.id = $1`, [req.params.id]);

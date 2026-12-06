@@ -9,11 +9,12 @@ router.use(verificarToken);
 router.get('/', async (req, res) => {
   try {
     const { rows } = await db.query(
-      `SELECT *
-       FROM notificacion
-       WHERE usuario_id = $1
-       ORDER BY leida ASC, created_at DESC
-       LIMIT 50`,
+      `SELECT n.*, t.codigo AS tarea_codigo
+       FROM notificacion n
+       LEFT JOIN tarea t ON t.id = n.tarea_id
+       WHERE n.usuario_id = $1
+       ORDER BY n.created_at DESC
+       LIMIT 100`,
       [req.user.id]
     );
 
