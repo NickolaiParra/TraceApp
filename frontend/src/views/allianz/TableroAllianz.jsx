@@ -8,6 +8,7 @@ import TarjetaTarea from '../../components/tablero/TarjetaTarea'
 import FiltrosTablero, { FILTROS_VACIOS, aplicarFiltros } from '../../components/tablero/FiltrosTablero'
 import ModalTarea from '../../components/tablero/ModalTarea'
 import ModalCambiarPrioridad from '../../components/tablero/ModalCambiarPrioridad'
+import ModalCancelarTarea from '../../components/tablero/ModalCancelarTarea'
 import { useSesion } from '../../auth/SesionContext'
 import useEsMovil from '../../hooks/useEsMovil'
 import { contarNoLeidas, listarResponsablesAgencia, listarTareas, listarTiposEntregable } from '../../services/api'
@@ -48,6 +49,9 @@ export default function TableroAllianz() {
     { texto: 'Cambiar prioridad', accion: () => setModal({ tipo: 'prioridad', tarea: t }) },
     { texto: 'Ver detalle', accion: () => navegar(enlace(t)) },
     { texto: 'Duplicar tarea', accion: () => setModal({ tipo: 'duplicar', tarea: t }) },
+    ...(['finalizado', 'cancelada'].includes(t.estado) ? [] : [
+      { texto: 'Cancelar tarea', peligro: true, accion: () => setModal({ tipo: 'cancelar', tarea: t }) },
+    ]),
   ]
   const nombreDe = (id) => responsables.find((r) => r.id === id)?.nombre
 
@@ -56,7 +60,7 @@ export default function TableroAllianz() {
     setNueva(tarea.id)
     setModal({ tipo, tarea })
   }
-  const prioridadCambiada = (tarea) => {
+  const actualizada = (tarea) => {
     setTareas((ts) => ts.map((t) => (t.id === tarea.id ? tarea : t)))
     setModal(null)
   }
@@ -93,6 +97,12 @@ export default function TableroAllianz() {
 
       {!tareas ? (
         <p className="cargando" role="status">Cargando tareas…</p>
+      ) : tareas.length === 0 ? (
+        <div className="vacio vacio--tablero">
+          <strong>Aún no hay tareas</strong>
+          <p>Crea la primera tarea para que la agencia la reciba en su tablero.</p>
+          <Boton onClick={() => setModal({ tipo: 'nueva' })}><span aria-hidden="true">+</span> Nueva tarea</Boton>
+        </div>
       ) : esMovil ? (
         <div className="lista-prioridad">
           {ORDEN.map((p) => {
@@ -161,7 +171,10 @@ export default function TableroAllianz() {
         <ModalTarea base={modal.tarea} tipos={tipos} responsables={responsables} usuarioId={usuario.id} alCerrar={cerrar} alGuardar={(t) => creada(t, 'duplicada')} />
       )}
       {modal?.tipo === 'prioridad' && (
-        <ModalCambiarPrioridad tarea={modal.tarea} alCerrar={cerrar} alGuardar={prioridadCambiada} />
+        <ModalCambiarPrioridad tarea={modal.tarea} alCerrar={cerrar} alGuardar={actualizada} />
+      )}
+      {modal?.tipo === 'cancelar' && (
+        <ModalCancelarTarea tarea={modal.tarea} usuarioId={usuario.id} alCerrar={cerrar} alGuardar={actualizada} />
       )}
       {modal?.tipo === 'creada' && (
         <ModalExito titulo="Tarea creada" alCerrar={cerrar}

@@ -49,6 +49,7 @@ export const ESTADOS = {
   finalizado: 'Finalizado',
   rechazada: 'Rechazada',
   cerrada_incumplimiento: 'Cerrada por incumplimiento',
+  cancelada: 'Cancelada',
 }
 
 export const PRIORIDADES = { alta: 'Alta', media: 'Media', baja: 'Baja' }

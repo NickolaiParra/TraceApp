@@ -67,6 +67,7 @@
 .estado--correccion { background: var(--error-fondo); color: var(--error); }
 .estado--finalizado { background: var(--exito-fondo); color: var(--exito); }
 .estado--rechazada { background: var(--error-fondo); color: var(--error); }
+.estado--cancelada { background: var(--gris-fondo); color: var(--texto-sec); text-decoration: line-through; }
 .estado--cerrada_incumplimiento { background: var(--error); color: var(--blanco); }
 
 .prioridad--alta { background: var(--error-fondo); color: var(--prioridad-alta); }
@@ -167,3 +168,7 @@
   .modal__pie { padding: 12px 18px 18px; flex-direction: column-reverse; align-items: stretch; }
   .modal__pie .btn { width: 100%; }
 }
+
+.alerta--advertencia { background: var(--advertencia-fondo); color: var(--advertencia); }
+.btn--peligro-solido { background: var(--error); color: var(--blanco); }
+.btn--peligro-solido:hover:not(:disabled) { background: #912018; }

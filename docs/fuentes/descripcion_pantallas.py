@@ -97,8 +97,8 @@ vista("V-03", "Tablero de tareas (Allianz)", "Administrador Allianz", "Vista",
       "(CV, MK, TH), nombre, tipo de entregable, estado, fecha límite, estado del SLA (En tiempo, Por vencer · 80 %, Vence "
       "mañana, Vencida, Entregada a tiempo) y ronda de ajuste; la barra lateral de color indica la prioridad. Celda vacía "
       "«Sin tareas». Leyenda de prefijos, SLA y prioridad al pie.",
-      "Nueva tarea, Lo mío, abrir notificaciones, menú de tarjeta (Cambiar prioridad, Ver detalle, Duplicar tarea), abrir detalle.",
-      "Normal · Menú de tarjeta abierto · Con confirmación de tarea creada o duplicada.",
+      "Nueva tarea, Lo mío, abrir notificaciones, menú de tarjeta (Cambiar prioridad, Ver detalle, Duplicar tarea, Cancelar tarea), abrir detalle.",
+      "Sin tareas (estado inicial del sistema: «Aún no hay tareas» con botón Nueva tarea) · Normal · Menú de tarjeta abierto · Con confirmación de tarea creada o duplicada. Las tareas canceladas no aparecen salvo que se filtre por el estado «Cancelada».",
       "HU-03, HU-23, HU-26",
       "Allianz / Tablero, Allianz / Tablero / Menú de tarjeta, Allianz / Tablero - Mobile, Menú de tarjeta - Mobile")
 vista("V-04", "Detalle de tarea · Resumen (Allianz)", "Administrador Allianz", "Vista con pestañas",
@@ -292,12 +292,12 @@ M = [
      "Media o Baja y justificación opcional). Botones Cancelar y Crear tarea; este último se habilita al completar los campos obligatorios.",
      "HU-01, HU-02, HU-03"),
     ("M-02", "Tarea creada", "Administrador Allianz", "Nueva tarea", "Confirmación de la creación; la tarea aparece en el tablero.", "HU-01"),
-    ("M-03", "Menú de tarjeta", "Administrador Allianz", "Tarjeta del tablero", "Opciones Cambiar prioridad, Ver detalle y Duplicar tarea.", "HU-04"),
+    ("M-03", "Menú de tarjeta", "Administrador Allianz", "Tarjeta del tablero", "Opciones Cambiar prioridad, Ver detalle, Duplicar tarea y Cancelar tarea (esta última no aparece en tareas finalizadas o canceladas).", "HU-04"),
     ("M-04", "Cambiar prioridad", "Administrador Allianz", "Menú de tarjeta",
      "Tarea seleccionada, prioridad actual, nueva prioridad (Alta, Media, Baja) y motivo obligatorio. El motivo queda registrado "
      "con el usuario, la fecha y la prioridad anterior.", "HU-04"),
     ("M-05", "Duplicar tarea", "Administrador Allianz", "Menú de tarjeta",
-     "Formulario de Nueva tarea con los datos de la tarea original ya cargados; la original no cambia. Botón Crear copia.", "HU-01"),
+     "Formulario de Nueva tarea con los datos de la tarea original ya cargados y el nombre con el sufijo «(copia)», que se puede editar; la fecha de entrega queda vacía para definirla de nuevo. La original no cambia. Botón Crear copia.", "HU-01"),
     ("M-06", "Tarea duplicada", "Administrador Allianz", "Duplicar tarea", "Confirmación de la copia creada.", "HU-01"),
     ("M-07", "Enviar tarea al Jefe de área para revisión", "Administrador Allianz", "Detalle · Resumen",
      "Selector de Jefe de área, indicaciones opcionales y aviso: el jefe solo ve esa tarea y la entrega vigente, sus notas son "
@@ -318,6 +318,10 @@ M = [
     ("M-14", "Exportar métricas", "Todos", "Métricas",
      "Indica que se exportan los filtros activos y ofrece Exportar Excel o Exportar PDF.", "HU-33"),
     ("M-15", "Exportación lista", "Todos", "Exportar métricas", "Confirmación de que el archivo se generó.", "HU-33"),
+    ("M-16", "Cancelar tarea", "Administrador Allianz", "Menú de tarjeta",
+     "Tarea seleccionada, aviso de que la tarea no se borra (borrado lógico: queda en estado Cancelada con el usuario, la fecha "
+     "y el motivo, sale del tablero, la agencia deja de verla y el SLA se detiene) y motivo obligatorio. Botones Volver y "
+     "Cancelar tarea. Las tareas canceladas se consultan con el filtro de estado «Cancelada».", "HU-24"),
 ]
 
 MOVIL = [
@@ -327,7 +331,7 @@ MOVIL = [
     "<b>Distribución</b>: los bloques en varias columnas pasan a una sola columna con desplazamiento vertical; filtros y "
     "pestañas usan desplazamiento horizontal.",
     "<b>Tablas</b>: las tablas (Usuarios, Bandeja de revisión, Mis solicitudes) pasan a tarjetas apiladas.",
-    "<b>Ventanas emergentes</b>: los 15 modales, confirmaciones y menús tienen versión compacta con botones apilados.",
+    "<b>Ventanas emergentes</b>: las 16 ventanas (modales, confirmaciones y menús) tienen versión compacta con botones apilados.",
     "<b>Notificaciones</b>: el panel lateral pasa a popover a pantalla completa.",
 ]
 
@@ -423,7 +427,7 @@ def main(out):
         "indican las historias de usuario (HU) con las que se relaciona y los frames de Figma que la representan.", body))
     s.append(Paragraph(
         "TraceApp tiene <b>22 vistas</b> (las pestañas del detalle de tarea se cuentan por separado porque cada una es un "
-        "frame propio) y <b>15 ventanas emergentes</b> (modales, confirmaciones y menús). Todas, para los cuatro roles, tienen "
+        "frame propio) y <b>16 ventanas emergentes</b> (modales, confirmaciones y menús). Todas, para los cuatro roles, tienen "
         "versión de escritorio (1440 px) y versión móvil (390 px). Cuando una vista o ventana tiene capturas de la "
         "aplicación, se muestran debajo de su ficha.", body))
 
@@ -446,8 +450,8 @@ def main(out):
         "<b>Encabezado</b>: título y subtítulo de la vista, migas de pan en los detalles, botón para volver y campana de "
         "notificaciones con contador.",
         "<b>Pie</b>: identificación del rol y de la plataforma y hora de la última actualización.",
-        "<b>Estados de la tarea</b>: Por aceptar, Inicio, En proceso, En revisión, Corrección, Finalizado (además de rechazada y "
-        "cerrada por incumplimiento en el modelo de datos), cada uno con etiqueta de texto y color.",
+        "<b>Estados de la tarea</b>: Por aceptar, Inicio, En proceso, En revisión, Corrección, Finalizado (además de rechazada, "
+        "cerrada por incumplimiento y cancelada en el modelo de datos), cada uno con etiqueta de texto y color.",
         "<b>Estado del SLA</b>: En tiempo, Por vencer · 80 %, Vence mañana, Vencida, Entregada a tiempo y No iniciado.",
         "<b>Prioridad</b>: Alta, Media y Baja, con color en la barra lateral de las tarjetas y texto en el encabezado de la columna.",
         "<b>Privacidad</b>: la agencia ve al cliente como «Cliente Allianz» y nunca ve las notas privadas del Jefe de área ni la "

@@ -45,7 +45,10 @@ export const CLAVE_DEMO = datos.CLAVE_PRUEBA
 // Tareas y catálogos (estado en memoria mientras no exista el backend)
 
 const copia = (x) => structuredClone(x)
-let tareas = copia(datos.tareas)
+// Por defecto el sistema arranca sin tareas. Las tareas de ejemplo del prototipo solo se cargan
+// con VITE_DATOS_DEMO=true (demostraciones y capturas del documento).
+export const DATOS_DEMO = import.meta.env.VITE_DATOS_DEMO === 'true'
+let tareas = DATOS_DEMO ? copia(datos.tareas) : []
 
 // GET /tareas
 export async function listarTareas() {
@@ -89,6 +92,16 @@ export async function crearTarea(datosTarea, usuarioId) {
   }
   tareas = [...tareas, tarea]
   return copia(tarea)
+}
+
+// POST /tareas/:id/cancelar · borrado lógico: la tarea no se elimina, queda «cancelada» con autor, fecha y motivo
+export async function cancelarTarea(id, motivo, usuarioId) {
+  await espera(500)
+  if (!motivo?.trim()) throw new ErrorApi('validacion', 'El motivo de la cancelación es obligatorio.')
+  tareas = tareas.map((t) => (t.id === id
+    ? { ...t, estado: 'cancelada', canceladaEn: new Date().toISOString().slice(0, 16), canceladaPor: usuarioId, motivoCancelacion: motivo.trim() }
+    : t))
+  return copia(tareas.find((t) => t.id === id))
 }
 
 // PATCH /tareas/:id/prioridad

@@ -18,7 +18,7 @@ const OBLIGATORIOS = ['nombre', 'fechaLimite', 'area', 'tipo', 'responsable', 'd
 export default function ModalTarea({ base, tipos, responsables, usuarioId, alCerrar, alGuardar }) {
   const duplicar = Boolean(base)
   const [datos, setDatos] = useState(() => duplicar
-    ? { ...VACIA, ...Object.fromEntries(Object.keys(VACIA).map((k) => [k, base[k] ?? VACIA[k]])), responsable: String(base.responsable), fechaLimite: '' }
+    ? { ...VACIA, ...Object.fromEntries(Object.keys(VACIA).map((k) => [k, base[k] ?? VACIA[k]])), nombre: `${base.nombre} (copia)`, responsable: String(base.responsable), fechaLimite: '' }
     : VACIA)
   const [verInstrucciones, setVerInstrucciones] = useState(Boolean(datos.instrucciones))
   const [errorArchivo, setErrorArchivo] = useState('')

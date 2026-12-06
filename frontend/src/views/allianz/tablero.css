@@ -116,3 +116,7 @@
   .form-rejilla { grid-template-columns: 1fr; }
   .modal__nota { margin: 0; text-align: center; }
 }
+.menu-tarjeta__lista .menu-tarjeta__peligro { color: var(--error); border-top: 1px solid var(--borde); border-radius: 0 0 var(--radio) var(--radio); }
+.menu-tarjeta__lista .menu-tarjeta__peligro:hover, .menu-tarjeta__lista .menu-tarjeta__peligro:focus-visible { background: var(--error-fondo); color: var(--error); }
+.vacio--tablero { background: var(--blanco); padding: 56px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.vacio--tablero strong { font-size: var(--t-subtitulo); font-weight: 700; margin: 0; }

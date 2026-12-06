@@ -41,7 +41,7 @@ export function aplicarFiltros(tareas, f, { soloDe } = {}) {
   return tareas.filter((t) => {
     if (soloDe && t.responsableAllianz !== soloDe && t.responsable !== soloDe) return false
     if (texto && !`${t.id} ${t.nombre}`.toLowerCase().includes(texto)) return false
-    if (f.estado && t.estado !== f.estado) return false
+    if (f.estado ? t.estado !== f.estado : t.estado === 'cancelada') return false
     if (f.area && t.area !== f.area) return false
     if (f.prioridad && t.prioridad !== f.prioridad) return false
     if (f.tipo && t.tipo !== f.tipo) return false

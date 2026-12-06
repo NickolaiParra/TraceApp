@@ -45,7 +45,7 @@ export default function MenuTarjeta({ tarea, opciones }) {
         <ul id={id} role="menu" className="menu-tarjeta__lista">
           {opciones.map((o) => (
             <li key={o.texto} role="none">
-              <button type="button" role="menuitem" onClick={() => { setAbierto(false); o.accion() }}>{o.texto}</button>
+              <button type="button" role="menuitem" className={o.peligro ? 'menu-tarjeta__peligro' : undefined} onClick={() => { setAbierto(false); o.accion() }}>{o.texto}</button>
             </li>
           ))}
         </ul>
