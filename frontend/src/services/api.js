@@ -209,3 +209,34 @@ export async function agregarNotaInterna(id, texto, usuarioId) {
   d.notasInternas = [...(d.notasInternas ?? []), nota]
   return copia(nota)
 }
+
+// ---------------------------------------------------------------------------
+// Consolidar observaciones (paquete único de ajustes por ronda)
+
+// PUT /tareas/:id/ajustes/borrador · guarda el paquete sin enviarlo ni cambiar el estado
+export async function guardarBorradorAjustes(id, borrador) {
+  await espera(400)
+  const tarea = tareas.find((t) => t.id === id)
+  const d = detalleDe(tarea)
+  d.borrador = { ...copia(borrador), guardadoEn: ahora() }
+  return copia(d.borrador)
+}
+
+// POST /tareas/:id/ajustes · envía el paquete: abre la siguiente ronda y la tarea pasa a Corrección
+export async function solicitarAjustes(id, { causa, mensaje, adjuntos }, usuarioId) {
+  await espera(700)
+  if (!causa || !mensaje?.trim()) throw new ErrorApi('validacion', 'La causa y el mensaje son obligatorios.')
+  const tarea = tareas.find((t) => t.id === id)
+  const d = detalleDe(tarea)
+  const version = d.entregas.at(-1)?.version
+  const rondaActual = tarea.ronda
+  const nueva = rondaActual + 1
+  const fecha = ahora()
+  d.mensajes.push({ autor: usuarioId, fecha, ronda: rondaActual, version, texto: mensaje.trim(), adjuntos: copia(adjuntos), paquete: true })
+  d.rondas.push({ numero: nueva, version, fecha, causa, descripcion: mensaje.trim(), resultado: `Pendiente de nueva entrega · Ronda de ajuste ${nueva}` })
+  d.eventos.push({ fecha, titulo: 'Ajustes solicitados → Corrección', detalle: `Ronda de ajuste ${nueva} · Paquete sobre v${version} enviado por ${nombreUsuario(usuarioId)}.`, tipo: 'ajuste' })
+  d.borrador = null
+  d.revision = null
+  tareas = tareas.map((t) => (t.id === id ? { ...t, estado: 'correccion', ronda: nueva } : t))
+  return obtenerTarea(id)
+}

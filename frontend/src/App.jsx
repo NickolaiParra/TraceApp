@@ -5,9 +5,14 @@ import Login from './views/comun/Login'
 import VistaPendiente from './views/comun/VistaPendiente'
 import TableroAllianz from './views/allianz/TableroAllianz'
 import DetalleTareaAllianz from './views/allianz/DetalleTareaAllianz'
+import ConsolidarObservaciones from './views/allianz/ConsolidarObservaciones'
 
 // Vistas ya construidas; el resto muestra un marcador hasta su módulo.
-const VISTAS = { '/allianz/tablero': TableroAllianz, '/allianz/tareas/:id/:pestana?': DetalleTareaAllianz }
+const VISTAS = {
+  '/allianz/tablero': TableroAllianz,
+  '/allianz/tareas/:id/:pestana?': DetalleTareaAllianz,
+  '/allianz/tareas/:id/consolidar': ConsolidarObservaciones,
+}
 
 const RUTAS = {
   administrador_allianz: [

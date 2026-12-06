@@ -146,7 +146,7 @@ vista("V-08", "Consolidar observaciones", "Administrador Allianz", "Vista",
       "«Adjuntos del paquete» con «Añadir archivos». «Vista previa para la agencia» con el paquete tal como lo recibirá. "
       "Aviso: al enviar se abre la siguiente ronda y la tarea pasa a Corrección.",
       "Cancelar, Guardar borrador, Solicitar ajustes a la agencia.",
-      "Borrador · Enviado (confirmación «Ajustes solicitados»).",
+      "Borrador · Sin enviar · Borrador guardado (con hora) · Enviado (confirmación «Ajustes solicitados»). Solo disponible con una entrega En revisión; al enviar, el paquete queda en el chat de la ronda, se registra la ronda con su causa en Seguimiento y la tarea pasa a Corrección.",
       "HU-16, HU-19",
       "Allianz / Detalle de tarea / Consolidar observaciones (+ Mobile), Allianz / Detalle de tarea / Ajustes solicitados")
 vista("V-09", "Métricas (Allianz)", "Administrador Allianz", "Vista",

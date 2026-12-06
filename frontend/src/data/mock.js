@@ -154,5 +154,12 @@ export const detalles = {
       { autor: 12, fecha: '2026-11-05T11:20', ronda: 3, texto: 'La adaptación 9:16 la pidió Marketing para el lanzamiento en redes del 10 nov.' },
     ],
     revision: null,
+    // Paquete de ajustes en preparación (V-08), aún sin enviar.
+    borrador: {
+      causa: 'error_agencia',
+      mensaje: 'Sobre la entrega v3, ajustar únicamente la adaptación vertical 9:16 de 30 s:\n\n1. Mejorar el tamaño y contraste del cierre «En la vía, tu atención salva vidas» para que sea legible en móvil. Mantenerlo visible durante 5 segundos.\n\n2. Reubicar los subtítulos de 00:12 a 00:18 dentro del área segura, con un margen inferior mínimo del 10 %.\n\nConservar el contenido y el cierre de la pieza 16:9. Entregar ambas proporciones en un nuevo ZIP para revisión Allianz.',
+      adjuntos: [{ nombre: 'Capturas_ajustes_v3_borrador.pdf', tipo: 'PDF', tamano: '740 KB' }],
+      guardadoEn: '2026-11-06T09:55',
+    },
   },
 }

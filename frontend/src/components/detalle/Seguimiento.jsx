@@ -12,10 +12,11 @@ function Grafo({ eventos, ALTO }) {
   const enRama = (e) => e.tipo === 'ajuste'
   return (
     <svg className="linea-tiempo__grafo" width="44" height={alto} aria-hidden="true">
-      <line x1={X} y1={y(0)} x2={X} y2={y(eventos.length - 1)} className="grafo__eje" />
+      <line x1={X} y1={y(0)} x2={X} y2={y(eventos.findLastIndex((e) => !enRama(e)))} className="grafo__eje" />
       {eventos.map((e, i) => enRama(e) && (
         <path key={`r${i}`} className="grafo__rama"
-          d={`M${X} ${y(i - 1)} C ${XR} ${y(i - 1) + 14}, ${XR} ${y(i) - 14}, ${XR} ${y(i)} C ${XR} ${y(i) + 14}, ${XR} ${y(i + 1) - 14}, ${X} ${Math.min(y(i + 1), y(eventos.length - 1))}`} />
+          d={`M${X} ${y(i - 1)} C ${XR} ${y(i - 1) + 14}, ${XR} ${y(i) - 14}, ${XR} ${y(i)}${i < eventos.length - 1
+            ? ` C ${XR} ${y(i) + 14}, ${XR} ${y(i + 1) - 14}, ${X} ${y(i + 1)}` : ''}`} />
       ))}
       {eventos.map((e, i) => {
         const ultimo = i === eventos.length - 1
@@ -57,14 +58,14 @@ export default function Seguimiento({ tarea, estadoRevision, mostrarCausas = tru
           {tarea.rondas.length ? (
             <>
               <p className="texto-sec">
-                {tarea.rondas.length} {tarea.rondas.length === 1 ? 'ronda de ajuste vinculada' : 'rondas de ajuste vinculadas'} a {tarea.rondas.map((r) => `v${r.version}`).join(', ').replace(/, (?=[^,]*$)/, ' y ')}. Cada paquete reúne las observaciones enviadas a la agencia.
+                {tarea.rondas.length} {tarea.rondas.length === 1 ? 'ronda de ajuste vinculada' : 'rondas de ajuste vinculadas'} a {[...new Set(tarea.rondas.map((r) => `v${r.version}`))].join(', ').replace(/, (?=[^,]*$)/, ' y ')}. Cada paquete reúne las observaciones enviadas a la agencia.
               </p>
               <ul className="rondas">
                 {tarea.rondas.map((r) => (
                   <li key={r.numero}>
                     <p className="rondas__cabecera"><strong>Ronda de ajuste {r.numero} · v{r.version}</strong><span className="texto-pequeno">{fechaCorta(r.fecha)}</span></p>
                     {mostrarCausas && <p className="rondas__causa">{CAUSAS_AJUSTE[r.causa]}</p>}
-                    <p>{r.descripcion}</p>
+                    <p className="rondas__descripcion">{r.descripcion}</p>
                     <p className="texto-pequeno">{r.resultado}</p>
                   </li>
                 ))}
