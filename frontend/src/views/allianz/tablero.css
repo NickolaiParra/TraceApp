@@ -14,7 +14,13 @@
 .filtros__total { height: var(--alto-control); display: flex; align-items: center; color: var(--texto-sec); white-space: nowrap; }
 
 /* Matriz responsable × prioridad */
-.matriz { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); overflow: hidden; }
+/* Sin overflow: hidden para que el menú de opciones de las tarjetas no quede recortado;
+   las esquinas redondeadas se aplican a las celdas de los extremos. */
+.matriz { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); }
+.matriz > .matriz__fila:first-child > :first-child { border-top-left-radius: var(--radio-tarjeta); }
+.matriz > .matriz__fila:first-child > :last-child { border-top-right-radius: var(--radio-tarjeta); }
+.matriz > .matriz__fila:last-child > :first-child { border-bottom-left-radius: var(--radio-tarjeta); }
+.matriz > .matriz__fila:last-child > :last-child { border-bottom-right-radius: var(--radio-tarjeta); }
 .matriz__fila { display: grid; grid-template-columns: 220px repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--borde); }
 .matriz__cabecera { border-top: none; font-size: var(--t-pequeno); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
 .matriz__cabecera > div { padding: 12px 14px; }
