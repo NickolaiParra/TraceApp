@@ -107,7 +107,7 @@ export default function Metricas() {
         <Modal titulo="Exportar métricas" subtitulo={informe.subtitulo} alCerrar={cerrar}
           pie={<>
             <Boton variante="secundario" onClick={cerrar}>Cancelar</Boton>
-            <Boton variante="secundario" onClick={() => exportar('excel')}>Exportar Excel</Boton>
+            <Boton onClick={() => exportar('excel')}>Exportar Excel</Boton>
             <Boton onClick={() => exportar('pdf')}>Exportar PDF</Boton>
           </>}>
           <div className="alerta alerta--info aviso-exportar">
