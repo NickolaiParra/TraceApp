@@ -83,15 +83,24 @@ function completarEjemplo(tarea, d) {
   const horas = datos.tiposEntregable.find((t) => t.nombre === tarea.tipo)?.horasEntrega ?? 120
   const consumido = { en_tiempo: 0.5, por_vencer: 0.8, vence_manana: 0.85, vencida: 1.1, entregada: 0.7 }[tarea.sla] ?? 0.5
   const desdeAhora = mas(ahora(), -Math.round(horas * consumido))
-  d.aceptadaEn = desdeAhora > tarea.fechaCreacion ? desdeAhora : mas(tarea.fechaCreacion, 1)
+  const finalizada = tarea.estado === 'finalizado'
+  d.aceptadaEn = !finalizada && desdeAhora > tarea.fechaCreacion ? desdeAhora : mas(tarea.fechaCreacion, 1)
+  // Una tarea finalizada entregó dentro del plazo: sus versiones se reparten antes de la fecha límite.
+  const limite = tarea.fechaLimite.length > 10 ? tarea.fechaLimite : `${tarea.fechaLimite}T18:00`
+  const plazo = finalizada ? Math.max(4, (new Date(`${limite}Z`) - new Date(`${d.aceptadaEn}Z`)) / 3600000 * 0.8) : horas * Math.min(consumido, 1)
   d.eventos.push({ fecha: d.aceptadaEn, titulo: 'Aceptación de la agencia → Inicio', detalle: `${nombreUsuario(tarea.responsable)} acepta. Comienza el SLA.`, tipo: 'principal' })
   const versiones = ['en_revision', 'finalizado'].includes(tarea.estado) ? Math.max(tarea.ronda, 1) : tarea.estado === 'correccion' ? Math.max(tarea.ronda - 1, 1) : 0
   for (let v = 1; v <= versiones; v += 1) {
-    const fecha = mas(d.aceptadaEn, Math.round((horas * Math.min(consumido, 1) * v) / (versiones + 0.5)))
+    const fecha = mas(d.aceptadaEn, Math.round((plazo * v) / (versiones + 0.5)))
     d.entregas.push({ version: v, ronda: v, archivo: `${tarea.id}_v${v}.mp4`, tipo: 'MP4', tamano: `${40 + v * 6} MB`, fecha, descripcion: v === 1 ? 'Primera propuesta' : `Ajustes de la ronda ${v - 1}`, autor: tarea.responsable })
     d.eventos.push({ fecha, titulo: `Entrega v${v} → En revisión`, detalle: `Ronda de ajuste ${v} · ${tarea.id}_v${v}.mp4`, tipo: 'principal' })
   }
-  if (tarea.estado === 'finalizado') d.corteSla = d.entregas.at(-1)?.fecha ?? null
+  if (finalizada && d.entregas.length) {
+    const ultima = d.entregas.at(-1)
+    d.corteSla = ultima.fecha
+    d.cierre = { comentario: '', fecha: mas(ultima.fecha, 2), por: tarea.responsableAllianz }
+    d.eventos.push({ fecha: d.cierre.fecha, titulo: `Entrega v${ultima.version} aprobada → Finalizado`, detalle: `${nombreUsuario(tarea.responsableAllianz)} cierra la tarea.`, tipo: 'aprobacion' })
+  }
 }
 const registrar = (tarea, evento) => detalleDe(tarea).eventos.push({ fecha: ahora(), tipo: 'principal', ...evento })
 
@@ -401,4 +410,31 @@ export async function responderRevision(id, jefeId, resultado, nota) {
   d.notas.push({ autor: jefeId, fecha: r.respondidaEn, ronda: r.ronda, version: r.version, resultado, texto })
   registrar(tarea, { titulo: `Revisión del Jefe de área · ${RESULTADOS_REVISION[resultado]}`, detalle: `${nombreUsuario(jefeId)} responde sobre v${r.version}.` })
   return obtenerRevision(id, jefeId)
+}
+
+// ---------------------------------------------------------------------------
+// Solicitante: consulta en solo lectura de las tareas de su área
+
+const EVENTOS_INTERNOS = [/^Enviada al Jefe de área/, /^Revisión del Jefe de área/]
+
+// GET /solicitudes?area=:prefijo
+export async function listarSolicitudes(area) {
+  await espera(250)
+  return copia(tareas.filter((t) => t.area === area))
+}
+
+// GET /solicitudes/:id · sin chat, notas ni revisiones internas; archivos solo tras la aprobación
+export async function obtenerSolicitud(id, area) {
+  await espera(250)
+  const tarea = tareas.find((t) => t.id === id && t.area === area)
+  if (!tarea) throw new ErrorApi('no_encontrada', 'La solicitud no existe o no pertenece a tu área.')
+  const d = detalleDe(tarea)
+  return copia({
+    ...tarea,
+    aceptadaEn: d.aceptadaEn,
+    cierre: d.cierre ?? null,
+    entregas: d.entregas,
+    rondas: d.rondas.map(({ causa, ...r }) => r),
+    eventos: d.eventos.filter((e) => !EVENTOS_INTERNOS.some((r) => r.test(e.titulo))),
+  })
 }

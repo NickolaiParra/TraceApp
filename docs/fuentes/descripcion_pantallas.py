@@ -242,8 +242,9 @@ vista("V-20", "Mis solicitudes", "Solicitante", "Vista",
       "Consultar en solo lectura las tareas de su área.",
       "Título «Solicitudes de [área]» y aclaración de que solo ve las tareas de su área. Indicadores En curso, Finalizadas y "
       "Con descarga disponible. Pestañas Todas, En curso y Finalizadas. Tabla con ID, Tarea, Estado, Ronda de ajuste, Fecha "
-      "límite, Descarga (Tras la aprobación / Disponible) y Ver detalle.",
-      "Ver detalle.", "—", "HU-25, HU-27", "Solicitante / Lista de solicitudes")
+      "límite, Descarga (Tras la aprobación / Disponible) y Ver detalle, con filtros por columna (ID o nombre, Estado, "
+      "Ronda de ajuste, Fecha límite y Descarga).",
+      "Ver detalle, filtrar por columna, Limpiar filtros.", "—", "HU-25, HU-27", "Solicitante / Lista de solicitudes")
 vista("V-21", "Detalle de tarea (Solicitante)", "Solicitante", "Vista",
       "Ver el avance de una pieza y descargar el material aprobado.",
       "Información general, Línea de tiempo de estados (grafo), Archivos y versiones (bloqueados hasta que Allianz apruebe la "
@@ -278,7 +279,7 @@ MOV = {
     "V-17": "Indicadores en cuadrícula; la tabla pasa a tarjetas por tarea con su estado de revisión y acción; los filtros se abren en un panel.",
     "V-18": "La tarjeta Tu revisión pasa debajo de la entrega; el botón Enviar revisión queda fijo al pie.",
     "V-19": "Indicadores y listas en una sola columna.",
-    "V-20": "Indicadores en cuadrícula; la tabla pasa a tarjetas por solicitud.",
+    "V-20": "Indicadores en cuadrícula; la tabla pasa a tarjetas por solicitud; los filtros se abren en un panel.",
     "V-21": "Información general, archivos, línea de tiempo y comentarios en una sola columna.",
     "V-22": "Indicadores en cuadrícula de dos columnas y gráficos apilados.",
 }

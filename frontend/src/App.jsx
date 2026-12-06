@@ -10,6 +10,8 @@ import TableroAgencia from './views/agencia/TableroAgencia'
 import DetalleTareaAgencia from './views/agencia/DetalleTareaAgencia'
 import BandejaJefe from './views/jefe/BandejaJefe'
 import DetalleRevision from './views/jefe/DetalleRevision'
+import MisSolicitudes from './views/solicitante/MisSolicitudes'
+import DetalleSolicitud from './views/solicitante/DetalleSolicitud'
 
 // Vistas ya construidas; el resto muestra un marcador hasta su módulo.
 const VISTAS = {
@@ -20,6 +22,8 @@ const VISTAS = {
   '/agencia/tareas/:id/:pestana?': DetalleTareaAgencia,
   '/jefe/bandeja': BandejaJefe,
   '/jefe/tareas/:id': DetalleRevision,
+  '/solicitante/solicitudes': MisSolicitudes,
+  '/solicitante/tareas/:id': DetalleSolicitud,
 }
 
 const RUTAS = {
@@ -42,6 +46,7 @@ const RUTAS = {
   ],
   solicitante: [
     ['/solicitante/solicitudes', 'Mis solicitudes', 'Solo ves las tareas de tu área', 'M6'],
+    ['/solicitante/tareas/:id', 'Detalle de solicitud', '', 'M6'],
     ['/solicitante/metricas', 'Métricas', 'Solicitante · Solo tu área', 'M7'],
   ],
 }
