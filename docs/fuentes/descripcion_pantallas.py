@@ -217,8 +217,9 @@ vista("V-17", "Bandeja de revisión", "Jefe de área", "Vista",
       "Listar las tareas que Allianz le envió para revisión.",
       "Subtítulo con el área y la aclaración de que solo aparecen tareas enviadas por Allianz. Indicadores: Pendientes de tu "
       "revisión, Aprobadas en primera entrega y Con ajustes sugeridos. Pestañas Todas, Pendientes y Respondidas. Tabla con "
-      "ID, Tarea, Estado, Ronda de ajuste, Enviada, Tu revisión (Pendiente, Ajustes sugeridos, Visto bueno) y acción.",
-      "Revisar, Ver revisión.", "—", "HU-13, HU-14", "Jefe de área / Bandeja")
+      "ID, Tarea, Estado, Ronda de ajuste, Enviada, Tu revisión (Pendiente, Ajustes sugeridos, Visto bueno) y acción, con "
+      "filtros por columna (ID o nombre, Estado, Ronda de ajuste, fecha de envío y Tu revisión).",
+      "Revisar, Ver revisión, filtrar por columna, Limpiar filtros.", "—", "HU-13, HU-14", "Jefe de área / Bandeja")
 vista("V-18", "Detalle de revisión", "Jefe de área", "Vista",
       "Revisar la entrega y registrar una respuesta privada para Allianz.",
       "Migas «Bandeja / Detalle de tarea», botón «Volver a la bandeja». Información general (área, tipo, enviada por, "
@@ -274,7 +275,7 @@ MOV = {
     "V-14": "Línea de tiempo a ancho completo y el historial de rondas debajo.",
     "V-15": "Chat a ancho completo y documentos adjuntos en una sección plegable debajo.",
     "V-16": "Indicadores en cuadrícula de dos columnas y gráficos apilados.",
-    "V-17": "Indicadores en cuadrícula; la tabla pasa a tarjetas por tarea con su estado de revisión y acción.",
+    "V-17": "Indicadores en cuadrícula; la tabla pasa a tarjetas por tarea con su estado de revisión y acción; los filtros se abren en un panel.",
     "V-18": "La tarjeta Tu revisión pasa debajo de la entrega; el botón Enviar revisión queda fijo al pie.",
     "V-19": "Indicadores y listas en una sola columna.",
     "V-20": "Indicadores en cuadrícula; la tabla pasa a tarjetas por solicitud.",

@@ -172,3 +172,9 @@
 .alerta--advertencia { background: var(--advertencia-fondo); color: var(--advertencia); }
 .btn--peligro-solido { background: var(--error); color: var(--blanco); }
 .btn--peligro-solido:hover:not(:disabled) { background: #912018; }
+
+/* Resultado de la revisión del Jefe de área */
+.resultado-revision { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin: 2px 0 4px; }
+.resultado-revision--visto_bueno { background: var(--exito-fondo); color: var(--exito); }
+.resultado-revision--ajustes { background: var(--azul-claro); color: var(--azul); }
+.resultado-revision--pendiente { background: var(--advertencia-fondo); color: var(--advertencia); }

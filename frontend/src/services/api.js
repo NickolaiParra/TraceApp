@@ -51,6 +51,7 @@ const copia = (x) => structuredClone(x)
 export const DATOS_DEMO = import.meta.env.VITE_DATOS_DEMO === 'true'
 let tareas = DATOS_DEMO ? copia(datos.tareas) : []
 const detalles = DATOS_DEMO ? copia(datos.detalles) : {}
+Object.values(detalles).forEach((d) => { if (!d.revision && d.revisiones?.length) d.revision = d.revisiones.at(-1) })
 // Sin datos de ejemplo no hay áreas: se crean desde Usuarios › Áreas.
 let areas = DATOS_DEMO ? copia(datos.areas) : []
 
@@ -66,7 +67,12 @@ function detalleDe(tarea) {
     }
     if (DATOS_DEMO && !['por_aceptar', 'rechazada'].includes(tarea.estado)) completarEjemplo(tarea, detalles[tarea.id])
   }
-  return detalles[tarea.id]
+  const d = detalles[tarea.id]
+  if (!d.revisiones) {
+    d.revisiones = DATOS_DEMO ? copia(datos.revisionesDemo[tarea.id] ?? []) : []
+    if (!d.revision) d.revision = d.revisiones.at(-1) ?? null
+  }
+  return d
 }
 
 // Tareas de ejemplo sin historial propio: se completan con una aceptación y sus entregas
@@ -190,7 +196,8 @@ export async function enviarAJefe(id, jefeId, indicaciones, usuarioId) {
   const tarea = tareas.find((t) => t.id === id)
   const d = detalleDe(tarea)
   const version = d.entregas.at(-1)?.version
-  d.revision = { jefe: jefeId, version, indicaciones: indicaciones.trim(), enviadaEn: ahora(), enviadaPor: usuarioId, estado: 'pendiente' }
+  d.revision = { jefe: jefeId, version, ronda: tarea.ronda, indicaciones: indicaciones.trim(), enviadaEn: ahora(), enviadaPor: usuarioId, estado: 'pendiente' }
+  d.revisiones.push(d.revision)
   registrar(tarea, { titulo: `Enviada al Jefe de área · v${version}`, detalle: `${nombreUsuario(usuarioId)} envía la entrega a ${nombreUsuario(jefeId)}.` })
   return copia(d.revision)
 }
@@ -349,4 +356,49 @@ export async function subirEntrega(id, { archivo, tipo, tamano, descripcion }, u
   actualizar(id, { estado: 'en_revision' })
   registrar(tarea, { titulo: `Entrega v${version} → En revisión`, detalle: `Ronda de ajuste ${ronda} · ${archivo} · ${tamano}` })
   return obtenerTarea(id)
+}
+
+// ---------------------------------------------------------------------------
+// Jefe de área: bandeja y respuesta privada a Allianz
+
+export const RESULTADOS_REVISION = { pendiente: 'Pendiente de tu revisión', visto_bueno: 'Visto bueno', ajustes: 'Ajustes sugeridos' }
+
+// GET /revisiones?jefe=:id · solo las tareas que Allianz le envió (la última revisión de cada tarea)
+export async function listarRevisiones(jefeId) {
+  await espera(250)
+  return tareas.flatMap((t) => {
+    const r = detalleDe(t).revisiones.filter((x) => x.jefe === jefeId).at(-1)
+    return r ? [{ tarea: copia(t), revision: copia(r) }] : []
+  }).sort((a, b) => b.revision.enviadaEn.localeCompare(a.revision.enviadaEn))
+}
+
+// GET /revisiones/:tareaId · detalle visible para el Jefe de área (sin chat, notas internas ni rondas)
+export async function obtenerRevision(id, jefeId) {
+  await espera(250)
+  const tarea = tareas.find((t) => t.id === id)
+  const r = tarea && detalleDe(tarea).revisiones.filter((x) => x.jefe === jefeId).at(-1)
+  if (!r) throw new ErrorApi('no_encontrada', 'Esta tarea no te fue enviada para revisión.')
+  const d = detalleDe(tarea)
+  return copia({
+    tarea, revision: r,
+    entrega: d.entregas.find((e) => e.version === r.version) ?? null,
+    nota: d.notas.find((n) => n.autor === jefeId && n.version === r.version && n.ronda === r.ronda) ?? null,
+  })
+}
+
+// POST /revisiones/:tareaId/respuesta · visto bueno o ajustes; la nota llega solo al Administrador de Allianz
+export async function responderRevision(id, jefeId, resultado, nota) {
+  await espera(600)
+  if (resultado === 'ajustes' && !nota?.trim()) throw new ErrorApi('validacion', 'La nota es obligatoria para sugerir ajustes.')
+  const tarea = tareas.find((t) => t.id === id)
+  const d = detalleDe(tarea)
+  const r = d.revisiones.filter((x) => x.jefe === jefeId).at(-1)
+  if (!r || r.estado !== 'pendiente') throw new ErrorApi('estado', 'Esta revisión ya fue enviada.')
+  r.estado = resultado
+  r.respondidaEn = ahora()
+  if (d.revision && d.revision !== r && d.revision.jefe === jefeId && d.revision.version === r.version) Object.assign(d.revision, r)
+  const texto = nota?.trim() || 'Visto bueno sin observaciones.'
+  d.notas.push({ autor: jefeId, fecha: r.respondidaEn, ronda: r.ronda, version: r.version, resultado, texto })
+  registrar(tarea, { titulo: `Revisión del Jefe de área · ${RESULTADOS_REVISION[resultado]}`, detalle: `${nombreUsuario(jefeId)} responde sobre v${r.version}.` })
+  return obtenerRevision(id, jefeId)
 }

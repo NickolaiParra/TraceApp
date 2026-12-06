@@ -11,12 +11,12 @@ export const PESTANAS = [
 ]
 
 // Cabecera común del detalle de tarea: migas, volver, etiquetas, título, opciones y pestañas.
-export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoVolver = 'Volver al tablero', sinLeer = 0, opciones, accion, seccion, inicio = '/allianz/tablero', textoBrief }) {
+export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoVolver = 'Volver al tablero', sinLeer = 0, opciones, accion, seccion, inicio = '/allianz/tablero', textoBrief, textoInicio = 'Tablero', sinPestanas = false }) {
   return (
     <div className="cabecera-tarea">
       <div className="cabecera-tarea__barra">
         <nav aria-label="Migas de pan" className="encabezado__migas">
-          <Link to={inicio}>Tablero</Link> / {seccion
+          <Link to={inicio}>{textoInicio}</Link> / {seccion
             ? <><Link to={base}>Detalle de tarea</Link> / <span aria-current="page">{seccion}</span></>
             : <span aria-current="page">Detalle de tarea</span>}
         </nav>
@@ -47,11 +47,11 @@ export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoV
           </div>
         )}
       </div>
-      <nav className="pestanas" aria-label="Secciones de la tarea">
+      {!sinPestanas && <nav className="pestanas" aria-label="Secciones de la tarea">
         {PESTANAS.map(([ruta, texto]) => (
           <NavLink key={ruta} end to={ruta ? `${base}/${ruta}` : base} className="pestanas__enlace">{ruta === 'brief' && textoBrief ? textoBrief : texto}</NavLink>
         ))}
-      </nav>
+      </nav>}
     </div>
   )
 }

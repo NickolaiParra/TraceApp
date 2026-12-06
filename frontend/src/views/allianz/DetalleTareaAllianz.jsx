@@ -85,7 +85,9 @@ export default function DetalleTareaAllianz() {
 
   const estadoRevision = cerrada ? null : enRevision ? {
     texto: revisionVigente
-      ? `v${ultima.version} enviada a ${nombreDe(revisionVigente.jefe)} el ${fechaHora(revisionVigente.enviadaEn)}. Cuando responda, ${nombreDe(tarea.responsableAllianz)} consolida la respuesta para la agencia.`
+      ? (revisionVigente.estado === 'pendiente'
+        ? `v${ultima.version} enviada a ${nombreDe(revisionVigente.jefe)} el ${fechaHora(revisionVigente.enviadaEn)}. Cuando responda, ${nombreDe(tarea.responsableAllianz)} consolida la respuesta para la agencia.`
+        : `${nombreDe(revisionVigente.jefe)} respondió sobre v${ultima.version}: ${revisionVigente.estado === 'visto_bueno' ? 'visto bueno' : 'ajustes sugeridos'}. ${nombreDe(tarea.responsableAllianz)} consolida la respuesta para la agencia.`)
       : `v${ultima.version} recibida. ${nombreDe(tarea.responsableAllianz)} debe coordinar la revisión del Jefe de área y consolidar la respuesta a la agencia.`,
     pie: 'En revisión · Sin aprobación final ni cierre',
   } : {
@@ -147,7 +149,9 @@ export default function DetalleTareaAllianz() {
                 <p className="texto-sec">{enRevision ? `Revisa la entrega v${ultima.version} antes de definir el siguiente paso.` : 'Las acciones de revisión se habilitan cuando la agencia carga una entrega.'}</p>
                 <h3 className="subtitulo-tarjeta">Revisión interna</h3>
                 {revisionVigente ? (
-                  <p className="alerta alerta--info">Enviada a {nombreDe(revisionVigente.jefe)} el {fechaHora(revisionVigente.enviadaEn)} · Pendiente de respuesta</p>
+                  revisionVigente.estado === 'pendiente'
+                    ? <p className="alerta alerta--info">Enviada a {nombreDe(revisionVigente.jefe)} el {fechaHora(revisionVigente.enviadaEn)} · Pendiente de respuesta</p>
+                    : <p className="alerta alerta--info"><span>{nombreDe(revisionVigente.jefe)} respondió el {fechaHora(revisionVigente.respondidaEn)} · {revisionVigente.estado === 'visto_bueno' ? 'Visto bueno' : 'Ajustes sugeridos'}. Sus notas están en <Link to={`${base}/comunicacion`}>Comunicación</Link>.</span></p>
                 ) : (
                   <Boton bloque disabled={!enRevision || !jefes.length} onClick={() => setModal({ tipo: 'jefe' })}>Enviar tarea al Jefe de área para revisión</Boton>
                 )}
