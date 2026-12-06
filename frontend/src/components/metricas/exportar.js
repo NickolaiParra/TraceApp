@@ -8,7 +8,14 @@ const valorCelda = (v) => {
   return /^-?\d+([.,]\d+)?$/.test(s) ? Number(s.replace(',', '.')) : s
 }
 
-function filas(informe, filtrosTexto, generado) {
+// Colores de las barras en Excel (mismos tonos que src/styles/tokens.css).
+const COLOR_XLSX = { azul: '003781', exito: '067647', error: 'B42318', advertencia: 'B54708', gris: '667085' }
+// Valores de los gráficos con un decimal como máximo (p. ej. 1,8 días).
+const redondeo = (v) => Math.round((Number(v) || 0) * 10) / 10
+// Alto del gráfico en filas según el número de barras.
+const altoGrafico = (n) => Math.min(12, Math.max(6, Math.round(n * 1.6 + 4)))
+
+function filas(informe, filtrosTexto, generado, graficos = []) {
   const out = [
     { celdas: [`${informe.titulo} · ${informe.subtitulo}`], estilo: ESTILO.titulo, combinar: 3, alto: 28 },
     { celdas: [`Generado: ${generado}`], estilo: ESTILO.nota, combinar: 3 },
@@ -28,8 +35,18 @@ function filas(informe, filtrosTexto, generado) {
   informe.graficos.forEach((g) => {
     out.push({ celdas: [] })
     seccion(g.titulo, g.subtitulo)
-    encabezado('Concepto', 'Valor', '')
-    g.filas.forEach((r) => dato(r.etiqueta, r.texto ?? r.valor, ''))
+    encabezado('Concepto', 'Valor', 'Detalle')
+    const desde = out.length + 1
+    g.filas.forEach((r) => dato(r.etiqueta, redondeo(r.valor), r.texto != null && r.texto !== String(r.valor) ? r.texto : ''))
+    if (g.filas.length) {
+      out.push({ celdas: [] })
+      graficos.push({
+        titulo: g.titulo, desde, hasta: out.length - 1, fila: out.length + 1, alto: altoGrafico(g.filas.length),
+        etiquetas: g.filas.map((r) => r.etiqueta), valores: g.filas.map((r) => redondeo(r.valor)),
+        colores: g.filas.map((r) => COLOR_XLSX[r.tono] ?? COLOR_XLSX.azul),
+      })
+      for (let k = 0; k < altoGrafico(g.filas.length); k++) out.push({ celdas: [] })
+    }
   })
   ;(informe.listas ?? []).forEach((l) => {
     out.push({ celdas: [] })
@@ -42,7 +59,8 @@ function filas(informe, filtrosTexto, generado) {
 }
 
 export function exportarExcel(informe, filtrosTexto, generado, nombre) {
-  const libro = crearXlsx({ hoja: 'Métricas', anchos: [46, 14, 60], filas: filas(informe, filtrosTexto, generado) })
+  const graficos = []
+  const libro = crearXlsx({ hoja: 'Métricas', anchos: [46, 14, 60], filas: filas(informe, filtrosTexto, generado, graficos), graficos })
   const url = URL.createObjectURL(libro)
   const a = Object.assign(document.createElement('a'), { href: url, download: `${nombre}.xlsx` })
   a.click()
