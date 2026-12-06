@@ -127,12 +127,12 @@ Reglas que aplica el servidor:
 
 ## Despliegue en Railway
 
-El proyecto se despliega como dos servicios del mismo repositorio, cada uno con su archivo de configuración:
+El proyecto se despliega como dos servicios del mismo repositorio (configurados en el panel de Railway; Railpack detecta Node y usa los scripts de cada `package.json`):
 
-| Servicio | Root Directory | Config file path | Qué corre |
-|---|---|---|---|
-| API | `/backend` | `/backend/railway.json` | `npm start` (aplica las migraciones y arranca Express) · health check en `/api/v1/health` |
-| Frontend | `/frontend` | `/frontend/railway.json` | `npm run build` y luego `npm start`, que sirve `dist/` con `serve` (con redirección de rutas de la SPA) |
+| Servicio | Root Directory | Qué corre |
+|---|---|---|
+| API | `/backend` | `npm start` (aplica las migraciones y arranca Express) · health check en `/api/v1/health` |
+| Frontend | `/frontend` | `npm run build` y luego `npm start`, que sirve `dist/` con `serve` (con redirección de rutas de la SPA) |
 
 Variables de la API: `DATABASE_URL` (Neon), `JWT_SECRET`, `CORS_ORIGIN` (URL pública del frontend) y `STORAGE_DIR=/data/uploads` con un volumen montado en `/data` para que los archivos no se pierdan al redesplegar. `PUBLIC_API_URL` se toma sola del dominio del servicio. Como alternativa al volumen, `STORAGE_DRIVER=s3` con Cloudflare R2 o S3 (ver `backend/.env.example`).
 
