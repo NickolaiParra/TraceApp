@@ -1,9 +1,22 @@
 import { useRef, useState } from 'react'
 import Boton from '../Boton'
 import { BotonDescarga } from './BriefArchivos'
-import { fechaCorta, fechaHora } from '../../utils'
+import { Avatar } from '../Etiquetas'
+import { fechaCorta } from '../../utils'
 
 const MAX_MB = 250
+
+// Agrupa mensajes o notas por ronda de ajuste, en orden de llegada.
+function porRonda(items) {
+  const grupos = []
+  items.forEach((it, i) => {
+    const ultimo = grupos.at(-1)
+    if (ultimo && ultimo.ronda === it.ronda) ultimo.items.push({ ...it, i })
+    else grupos.push({ ronda: it.ronda, version: it.version, items: [{ ...it, i }] })
+  })
+  return grupos
+}
+const tituloRonda = (g) => (g.ronda > 0 ? `Ronda de ajuste ${g.ronda}${g.version ? ` · v${g.version}` : ''}` : 'Antes de la primera entrega')
 
 function Adjunto({ a, accion }) {
   return (
@@ -44,21 +57,33 @@ export function Chat({ tarea, nombreDe, rolDe, lado, destinatario, alEnviar }) {
       <h2 id="chat" className="tarjeta__titulo">Chat Allianz / agencia</h2>
       <p className="texto-pequeno">Compartido con la agencia · Todos los mensajes están asociados a una ronda de ajuste</p>
       {tarea.mensajes.length ? (
-        <ol className="chat" aria-label="Mensajes">
-          {tarea.mensajes.map((m, i) => {
-            const propio = rolDe(m.autor) === lado
-            return (
-              <li key={i} className={`chat__mensaje ${rolDe(m.autor) === 'allianz' ? 'chat__mensaje--allianz' : ''}`}>
-                <p className="chat__cabecera">
-                  <strong>{nombreDe(m.autor, lado)} · {rolDe(m.autor) === 'allianz' ? 'Allianz' : 'Agencia'}{propio && <span className="sr-only"> (tú)</span>}</strong>
-                  <time className="texto-pequeno" dateTime={m.fecha}>{fechaCorta(m.fecha)}</time>
-                </p>
-                {m.ronda > 0 && <p className="chat__ronda">Ronda de ajuste {m.ronda}{m.version && ` · v${m.version}`}</p>}
-                {m.texto && <p>{m.texto}</p>}
-                {m.adjuntos.map((a) => <Adjunto key={a.nombre} a={a} accion={<BotonDescarga nombre={a.nombre} />} />)}
-              </li>
-            )
-          })}
+        <ol className="chat" aria-label="Mensajes por ronda de ajuste">
+          {porRonda(tarea.mensajes).map((g) => (
+            <li key={g.items[0].i} className="chat__grupo">
+              <p className="chat__separador"><span>{tituloRonda(g)}</span></p>
+              <ol className="chat__mensajes">
+                {g.items.map((m) => {
+                  const origen = rolDe(m.autor)
+                  const propio = origen === lado
+                  return (
+                    <li key={m.i} className={`burbuja burbuja--${origen} ${propio ? 'burbuja--propia' : ''}`}>
+                      <Avatar nombre={nombreDe(m.autor, lado)} />
+                      <div className="burbuja__cuerpo">
+                        <p className="burbuja__autor">
+                          <strong>{nombreDe(m.autor, lado)}</strong>
+                          <span className={`burbuja__rol burbuja__rol--${origen}`}>{origen === 'allianz' ? 'Allianz' : 'Agencia'}</span>
+                          {propio && <span className="sr-only">(tú)</span>}
+                          <time dateTime={m.fecha}>{fechaCorta(m.fecha)}</time>
+                        </p>
+                        {m.texto && <p className="burbuja__texto">{m.texto}</p>}
+                        {m.adjuntos.map((a) => <Adjunto key={a.nombre} a={a} accion={<BotonDescarga nombre={a.nombre} />} />)}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+            </li>
+          ))}
         </ol>
       ) : <p className="vacio vacio--compacto">Aún no hay mensajes en esta tarea.</p>}
       {tarea.estado !== 'finalizado' && tarea.estado !== 'cancelada' && (
@@ -115,14 +140,24 @@ export function NotasPrivadas({ tarea, nombreDe, cargoDe, alAgregar }) {
       <h2 id="notas" className="tarjeta__titulo">Notas privadas del Jefe de área</h2>
       <p className="etiqueta-privada">Solo Allianz · No visible para la agencia</p>
       {tarea.notas.length ? (
-        <ul className="notas">
-          {tarea.notas.map((n, i) => (
-            <li key={i}>
-              <p className="texto-pequeno">{nombreDe(n.autor)} · {cargoDe(n.autor)} · {fechaHora(n.fecha)}{n.ronda > 0 && ` · Ronda de ajuste ${n.ronda}`}</p>
-              <p className="notas__texto">{n.texto}</p>
-            </li>
+        <div className="notas">
+          {porRonda(tarea.notas).map((g) => (
+            <section key={g.items[0].i} className="notas__ronda" aria-label={tituloRonda({ ronda: g.ronda })}>
+              <h3 className="notas__titulo">{tituloRonda({ ronda: g.ronda })}</h3>
+              <ul>
+                {g.items.map((n) => (
+                  <li key={n.i} className="nota">
+                    <Avatar nombre={nombreDe(n.autor)} />
+                    <div>
+                      <p className="burbuja__autor"><strong>{nombreDe(n.autor)}</strong><span className="texto-pequeno">{cargoDe(n.autor)}</span><time dateTime={n.fecha}>{fechaCorta(n.fecha)}</time></p>
+                      <p className="notas__texto">{n.texto}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       ) : <p className="texto-sec">Sin notas. Cuando envíes la tarea al Jefe de área, sus notas llegarán aquí.</p>}
       <div className="campo">
         <label className="campo__etiqueta" htmlFor="nueva-nota">Nueva nota privada</label>

@@ -131,9 +131,9 @@ vista("V-06", "Detalle de tarea · Seguimiento (Allianz)", "Administrador Allian
       "Allianz / Detalle de tarea / Seguimiento (+ Mobile)")
 vista("V-07", "Detalle de tarea · Comunicación (Allianz)", "Administrador Allianz", "Pestaña",
       "Conversar con la agencia por ronda de ajuste y leer las notas privadas del Jefe de área.",
-      "Chat Allianz / agencia: cada mensaje lleva autor, ronda y versión, hora y adjuntos descargables. Caja «Mensaje para la "
+      "Chat Allianz / agencia agrupado por ronda de ajuste (separador «Ronda de ajuste N · vN»): cada mensaje es una burbuja con iniciales, nombre, etiqueta de rol (Allianz o Agencia), hora y adjuntos descargables; los mensajes propios se alinean a la derecha. Caja «Mensaje para la "
       "agencia · Ronda de ajuste N» con adjuntos. Panel «Notas privadas del Jefe de área» marcado «Solo Allianz · No visible "
-      "para la agencia», con campo «Nueva nota privada». Panel «Documentos adjuntos en el chat» agrupado por ronda.",
+      "para la agencia», con las notas en un recuadro por ronda de ajuste (autor, cargo y hora) y campo «Nueva nota privada». Panel «Documentos adjuntos en el chat» agrupado por ronda.",
       "Enviar mensaje, adjuntar archivos, quitar adjunto, descargar, escribir nota privada.",
       "—", "HU-15, HU-16",
       "Allianz / Detalle de tarea / Comunicación (+ Mobile)")

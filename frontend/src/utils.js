@@ -27,9 +27,11 @@ export function horasEntre(desde, hasta) {
 
 // Fecha y hora local actual en formato ISO corto. Con los datos de ejemplo se usa la fecha
 // del escenario del prototipo para que plazos y SLA sean coherentes.
-const AHORA_DEMO = '2026-11-06T10:00'
+// El reloj de ejemplo arranca en esa fecha al abrir la app y avanza en tiempo real.
+const AHORA_DEMO = new Date('2026-11-06T10:00:00Z').getTime()
+const INICIO = Date.now()
 export function ahora() {
-  if (import.meta.env.VITE_DATOS_DEMO === 'true') return AHORA_DEMO
+  if (import.meta.env.VITE_DATOS_DEMO === 'true') return new Date(AHORA_DEMO + Date.now() - INICIO).toISOString().slice(0, 16)
   const d = new Date()
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 }
