@@ -77,7 +77,7 @@ export const tareas = [
   },
   {
     id: 'MK-207', nombre: 'Campaña de seguridad vial', tipo: 'Video de campaña', area: 'MK', prioridad: 'media', estado: 'en_revision',
-    responsable: 3, responsableAllianz: 1, fechaCreacion: '2026-11-02T09:00', fechaLimite: '2026-11-07', sla: 'vence_manana', ronda: 3,
+    responsable: 3, responsableAllianz: 1, fechaCreacion: '2026-11-02T09:00', fechaLimite: '2026-11-07T10:00', sla: 'vence_manana', ronda: 3,
     descripcion: 'Producir el video de la campaña de seguridad vial para clientes y colaboradores de Allianz.',
     objetivo: 'Video de 60 s, 16:9, Full HD, MP4 H.264, con subtítulos, música con licencia y cierre de marca Allianz.',
     instrucciones: 'Usar el logo Allianz vigente y un tono cercano, sin imágenes de accidentes.', justificacion: '',
@@ -104,3 +104,50 @@ export const tareas = [
 ]
 
 export const notificacionesSinLeer = { administrador_allianz: 3, agencia: 2, revisor: 1, solicitante: 1 }
+
+// Detalle de las tareas de ejemplo: entregas versionadas, línea de tiempo, rondas de ajuste,
+// chat con la agencia y notas privadas del Jefe de área. Las tareas sin detalle aquí
+// muestran solo su evento de creación.
+export const detalles = {
+  'MK-207': {
+    aceptadaEn: '2026-11-02T10:00',
+    corteSla: '2026-11-06T10:00',
+    audiencia: 'Promover hábitos de conducción segura entre clientes y colaboradores de Allianz. La campaña destaca la atención al conducir, el uso del cinturón y el respeto por los límites de velocidad.',
+    instruccionesExtra: 'Cierre: «En la vía, tu atención salva vidas». Debe permanecer visible al menos 5 segundos.',
+    entregas: [
+      { version: 1, ronda: 1, archivo: 'Seguridad_vial_v1.mp4', tipo: 'MP4', tamano: '92 MB', fecha: '2026-11-03T12:00', descripcion: 'Primera propuesta de video 16:9 de 60 s', autor: 3 },
+      { version: 2, ronda: 2, archivo: 'Seguridad_vial_v2.mp4', tipo: 'MP4', tamano: '94 MB', fecha: '2026-11-04T16:00', descripcion: 'Logo y subtítulos corregidos sobre v1', autor: 3 },
+      { version: 3, ronda: 3, archivo: 'Seguridad_vial_v3.zip', tipo: 'ZIP', tamano: '186 MB', fecha: '2026-11-06T09:00', descripcion: 'Video 16:9 + adaptación 9:16 de 30 s', autor: 3,
+        resumen: 'Pieza 16:9 y adaptación vertical 9:16 de 30 s enviadas el 06 nov a las 09:00. Pendiente de revisión de Allianz.' },
+    ],
+    eventos: [
+      { fecha: '2026-11-02T09:00', titulo: 'Tarea creada · Por aceptar', detalle: 'Laura Gómez registra el brief original.', tipo: 'principal' },
+      { fecha: '2026-11-02T10:00', titulo: 'Aceptación de la agencia → Inicio', detalle: 'Andrés Ruiz acepta. A continuación inicia el SLA de 120 h.', tipo: 'principal' },
+      { fecha: '2026-11-02T10:15', titulo: 'Producción iniciada → En proceso', detalle: 'La agencia inicia el video 16:9 de 60 s.', tipo: 'principal' },
+      { fecha: '2026-11-03T12:00', titulo: 'Entrega v1 → En revisión', detalle: 'Ronda de ajuste 1 · Primera propuesta de la agencia.', tipo: 'principal' },
+      { fecha: '2026-11-03T14:00', titulo: 'Ajustes solicitados → Corrección', detalle: 'Ronda de ajuste 1 · Error de la agencia: logo y subtítulos.', tipo: 'ajuste' },
+      { fecha: '2026-11-04T16:00', titulo: 'Entrega v2 → En revisión', detalle: 'Ronda de ajuste 2 · Se corrigen logo y sincronización.', tipo: 'principal' },
+      { fecha: '2026-11-04T17:00', titulo: 'Ajustes solicitados → Corrección', detalle: 'Ronda de ajuste 2 · Solicitud poco clara: aclarar el cierre.', tipo: 'ajuste' },
+      { fecha: '2026-11-05T09:00', titulo: 'Aprobación parcial de observaciones', detalle: 'Laura valida logo, subtítulos y texto. No cierra la tarea.', tipo: 'aprobacion' },
+      { fecha: '2026-11-05T10:00', titulo: 'Nuevo alcance → En proceso', detalle: 'Ronda de ajuste 3 · Se añade adaptación 9:16 de 30 s.', tipo: 'ajuste' },
+      { fecha: '2026-11-06T09:00', titulo: 'Entrega v3 → En revisión', detalle: 'Ronda de ajuste 3 actual · Pendiente de aprobación Allianz.', tipo: 'principal' },
+    ],
+    rondas: [
+      { numero: 1, version: 1, fecha: '2026-11-03T14:00', causa: 'error_agencia', descripcion: 'Corregir el logo del cierre por la versión vigente y sincronizar los subtítulos de 00:12 a 00:18.', resultado: 'Resuelto en v2' },
+      { numero: 2, version: 2, fecha: '2026-11-04T17:00', causa: 'solicitud_poco_clara', descripcion: 'Unificar el llamado a la acción: «En la vía, tu atención salva vidas». Mantenerlo visible durante 5 segundos.', resultado: 'Texto aclarado · Validado el 05 nov, 09:00' },
+      { numero: 3, version: 3, fecha: '2026-11-05T10:00', causa: 'cambio_alcance', descripcion: 'Añadir una adaptación vertical 9:16 de 30 s para redes, con subtítulos y el mismo cierre de la pieza 16:9.', resultado: 'Entregado en v3 · Pendiente de revisión' },
+    ],
+    mensajes: [
+      { autor: 3, fecha: '2026-11-03T12:05', ronda: 1, version: 1, texto: 'Primera propuesta cargada. Quedamos atentos a sus observaciones.', adjuntos: [] },
+      { autor: 1, fecha: '2026-11-03T14:00', ronda: 1, version: 1, texto: 'Enviamos el paquete: actualizar el logo y sincronizar los subtítulos de 00:12 a 00:18.', adjuntos: [{ nombre: 'Observaciones_R1.pdf', tipo: 'PDF', tamano: '2,4 MB' }] },
+      { autor: 3, fecha: '2026-11-04T16:05', ronda: 2, version: 2, texto: 'v2 disponible con ambas correcciones. ¿Nos confirman el texto exacto del cierre?', adjuntos: [] },
+      { autor: 1, fecha: '2026-11-04T17:00', ronda: 2, version: 2, texto: 'El cierre será «En la vía, tu atención salva vidas», visible por 5 segundos.', adjuntos: [{ nombre: 'Cierre_final.docx', tipo: 'DOCX', tamano: '1,1 MB' }] },
+      { autor: 1, fecha: '2026-11-05T10:00', ronda: 3, version: 3, texto: 'Añadimos la adaptación vertical 9:16 de 30 s. Conservamos la fecha límite del 07 nov.', adjuntos: [] },
+      { autor: 3, fecha: '2026-11-06T09:10', ronda: 3, version: 3, texto: 'Cargamos el ZIP v3 con ambas proporciones y el cierre acordado. Listo para revisión.', adjuntos: [{ nombre: 'Seguridad_vial_v3.zip', tipo: 'ZIP', tamano: '186 MB' }] },
+    ],
+    notas: [
+      { autor: 6, fecha: '2026-11-06T09:40', ronda: 3, texto: '1. Revisar el contraste del texto en la pieza.\n2. Ajustar la duración final.' },
+    ],
+    revision: null,
+  },
+}

@@ -4,14 +4,16 @@ import AppLayout from './layout/AppLayout'
 import Login from './views/comun/Login'
 import VistaPendiente from './views/comun/VistaPendiente'
 import TableroAllianz from './views/allianz/TableroAllianz'
+import DetalleTareaAllianz from './views/allianz/DetalleTareaAllianz'
 
 // Vistas ya construidas; el resto muestra un marcador hasta su módulo.
-const VISTAS = { '/allianz/tablero': TableroAllianz }
+const VISTAS = { '/allianz/tablero': TableroAllianz, '/allianz/tareas/:id/:pestana?': DetalleTareaAllianz }
 
 const RUTAS = {
   administrador_allianz: [
     ['/allianz/tablero', 'Tablero de tareas - Allianz', 'Allianz · Seguimiento de producción audiovisual', 'M1'],
-    ['/allianz/tareas/:id', 'Detalle de tarea', 'Allianz · Resumen, brief, seguimiento y comunicación', 'M2'],
+    ['/allianz/tareas/:id/:pestana?', 'Detalle de tarea', '', 'M2'],
+    ['/allianz/tareas/:id/consolidar', 'Consolidar observaciones', 'Allianz · Paquete de ajustes para la agencia', 'M3'],
     ['/allianz/metricas', 'Métricas', 'Administrador Allianz · Todas las áreas y todas las tareas', 'M7'],
     ['/allianz/usuarios', 'Usuarios', 'Administrador Allianz · Crear cuentas, asignar rol y área, y desactivar accesos', 'M8'],
   ],

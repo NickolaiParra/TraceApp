@@ -1,4 +1,5 @@
 import Selector from '../Selector'
+import { ahora } from '../../utils'
 import { ESTADOS, PRIORIDADES } from '../../data/catalogos'
 
 export const FILTROS_VACIOS = { texto: '', estado: '', area: '', prioridad: '', fecha: '', tipo: '', ocultarFinalizadas: false }
@@ -32,9 +33,7 @@ export default function FiltrosTablero({ filtros, setFiltros, tipos, areas, tota
   )
 }
 
-// Fecha de referencia de los datos de prueba (el escenario del prototipo).
-export const HOY = '2026-11-06'
-const dias = (iso) => (new Date(iso) - new Date(HOY)) / 86400000
+const dias = (iso) => (new Date(iso.slice(0, 10)) - new Date(ahora().slice(0, 10))) / 86400000
 
 export function aplicarFiltros(tareas, f, { soloDe } = {}) {
   const texto = f.texto.trim().toLowerCase()

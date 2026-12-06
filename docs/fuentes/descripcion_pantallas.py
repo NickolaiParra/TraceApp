@@ -109,7 +109,7 @@ vista("V-04", "Detalle de tarea · Resumen (Allianz)", "Administrador Allianz", 
       "con horas consumidas sobre el total, porcentaje, barra de progreso y horas restantes. Columna «Acciones del "
       "administrador»: Revisión interna, Ajustes a la agencia y Aprobación y cierre (con comentario de cierre para el solicitante).",
       "Enviar tarea al Jefe de área para revisión, Consolidar observaciones y solicitar ajustes a la agencia, Aprobar entrega y cerrar tarea.",
-      "Según el estado de la tarea; con modales de envío al Jefe de área, aprobación y sus confirmaciones.",
+      "Según el estado de la tarea: las acciones de revisión se habilitan cuando hay una entrega En revisión; tras el envío al Jefe de área se muestra «Enviada a … · Pendiente de respuesta»; una tarea Finalizada muestra «Tarea cerrada» con el comentario de cierre y una Cancelada, el motivo. Botón Opciones con Cambiar prioridad, Duplicar tarea y Cancelar tarea. Con modales de envío al Jefe de área, aprobación y sus confirmaciones.",
       "HU-14, HU-17, HU-22",
       "Allianz / Detalle de tarea / Resumen (+ Mobile)")
 vista("V-05", "Detalle de tarea · Brief y archivos (Allianz)", "Administrador Allianz", "Pestaña",

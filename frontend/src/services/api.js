@@ -1,6 +1,7 @@
 // Capa de servicios. Hoy responde con los datos de prueba de data/mock.js;
 // cuando exista el backend, cada función pasa a llamar a la API REST (/api/v1).
 import * as datos from '../data/mock'
+import { ahora } from '../utils'
 
 const espera = (ms = 400) => new Promise((r) => setTimeout(r, ms))
 
@@ -49,6 +50,22 @@ const copia = (x) => structuredClone(x)
 // con VITE_DATOS_DEMO=true (demostraciones y capturas del documento).
 export const DATOS_DEMO = import.meta.env.VITE_DATOS_DEMO === 'true'
 let tareas = DATOS_DEMO ? copia(datos.tareas) : []
+const detalles = DATOS_DEMO ? copia(datos.detalles) : {}
+
+const nombreUsuario = (id) => datos.usuarios.find((u) => u.id === id)?.nombre ?? ''
+
+// Detalle de una tarea; si no tiene historial registrado se arma con su evento de creación.
+function detalleDe(tarea) {
+  if (!detalles[tarea.id]) {
+    detalles[tarea.id] = {
+      aceptadaEn: null, corteSla: null, audiencia: '', instruccionesExtra: '',
+      entregas: [], rondas: [], mensajes: [], notas: [], revision: null,
+      eventos: [{ fecha: tarea.fechaCreacion, titulo: 'Tarea creada · Por aceptar', detalle: `${nombreUsuario(tarea.responsableAllianz)} registra el brief original.`, tipo: 'principal' }],
+    }
+  }
+  return detalles[tarea.id]
+}
+const registrar = (tarea, evento) => detalleDe(tarea).eventos.push({ fecha: ahora(), tipo: 'principal', ...evento })
 
 // GET /tareas
 export async function listarTareas() {
@@ -94,9 +111,10 @@ export async function crearTarea(datosTarea, usuarioId) {
     sla: 'no_iniciado',
     ronda: 0,
     responsableAllianz: usuarioId,
-    fechaCreacion: new Date().toISOString().slice(0, 16),
+    fechaCreacion: ahora(),
   }
   tareas = [...tareas, tarea]
+  detalleDe(tarea)
   return copia(tarea)
 }
 
@@ -107,13 +125,84 @@ export async function cancelarTarea(id, motivo, usuarioId) {
   tareas = tareas.map((t) => (t.id === id
     ? { ...t, estado: 'cancelada', canceladaEn: new Date().toISOString().slice(0, 16), canceladaPor: usuarioId, motivoCancelacion: motivo.trim() }
     : t))
-  return copia(tareas.find((t) => t.id === id))
+  const tarea = tareas.find((t) => t.id === id)
+  registrar(tarea, { titulo: 'Tarea cancelada', detalle: `${nombreUsuario(usuarioId)} · ${motivo.trim()}`, tipo: 'ajuste' })
+  return copia(tarea)
 }
 
 // PATCH /tareas/:id/prioridad
 export async function cambiarPrioridad(id, prioridad, motivo) {
   await espera(500)
   if (!motivo?.trim()) throw new ErrorApi('validacion', 'El motivo del cambio es obligatorio.')
+  const anterior = tareas.find((t) => t.id === id)
   tareas = tareas.map((t) => (t.id === id ? { ...t, prioridad } : t))
+  registrar(anterior, { titulo: `Prioridad: ${anterior.prioridad} → ${prioridad}`, detalle: motivo.trim() })
   return copia(tareas.find((t) => t.id === id))
+}
+
+// ---------------------------------------------------------------------------
+// Detalle de tarea (Allianz)
+
+// GET /tareas/:id
+export async function obtenerTarea(id) {
+  await espera(250)
+  const tarea = tareas.find((t) => t.id === id)
+  if (!tarea) throw new ErrorApi('no_encontrada', 'La tarea no existe o fue eliminada.')
+  return copia({ ...tarea, ...detalleDe(tarea) })
+}
+
+export async function listarUsuarios() {
+  await espera(80)
+  return datos.usuarios.map(sinClave)
+}
+
+// GET /usuarios?rol=revisor
+export async function listarJefesArea() {
+  await espera(80)
+  return datos.usuarios.filter((u) => u.rol === 'revisor' && u.activo).map(sinClave)
+}
+
+// POST /tareas/:id/revision-jefe
+export async function enviarAJefe(id, jefeId, indicaciones, usuarioId) {
+  await espera(600)
+  const tarea = tareas.find((t) => t.id === id)
+  const d = detalleDe(tarea)
+  const version = d.entregas.at(-1)?.version
+  d.revision = { jefe: jefeId, version, indicaciones: indicaciones.trim(), enviadaEn: ahora(), enviadaPor: usuarioId, estado: 'pendiente' }
+  registrar(tarea, { titulo: `Enviada al Jefe de área · v${version}`, detalle: `${nombreUsuario(usuarioId)} envía la entrega a ${nombreUsuario(jefeId)}.` })
+  return copia(d.revision)
+}
+
+// POST /tareas/:id/aprobar
+export async function aprobarTarea(id, comentario, usuarioId) {
+  await espera(700)
+  const tarea = tareas.find((t) => t.id === id)
+  const d = detalleDe(tarea)
+  // El SLA se mide con la fecha de la última entrega frente a la fecha límite.
+  const limite = tarea.fechaLimite.length > 10 ? tarea.fechaLimite : `${tarea.fechaLimite}T23:59`
+  const sla = (d.entregas.at(-1)?.fecha ?? ahora()) <= limite ? 'entregada' : 'vencida'
+  tareas = tareas.map((t) => (t.id === id ? { ...t, estado: 'finalizado', sla } : t))
+  d.cierre = { comentario: comentario.trim(), fecha: ahora(), por: usuarioId }
+  d.corteSla = d.cierre.fecha
+  registrar(tarea, { titulo: `Entrega v${d.entregas.at(-1)?.version} aprobada → Finalizado`, detalle: `${nombreUsuario(usuarioId)} cierra la tarea.`, tipo: 'aprobacion' })
+  return obtenerTarea(id)
+}
+
+// POST /tareas/:id/mensajes
+export async function enviarMensaje(id, texto, adjuntos, usuarioId) {
+  await espera(400)
+  const tarea = tareas.find((t) => t.id === id)
+  const d = detalleDe(tarea)
+  const mensaje = { autor: usuarioId, fecha: ahora(), ronda: tarea.ronda, version: d.entregas.at(-1)?.version ?? null, texto: texto.trim(), adjuntos }
+  d.mensajes.push(mensaje)
+  return copia(mensaje)
+}
+
+// POST /tareas/:id/notas-privadas (solo Allianz)
+export async function agregarNotaPrivada(id, texto, usuarioId) {
+  await espera(300)
+  const tarea = tareas.find((t) => t.id === id)
+  const nota = { autor: usuarioId, fecha: ahora(), ronda: tarea.ronda, texto: texto.trim() }
+  detalleDe(tarea).notas.push(nota)
+  return copia(nota)
 }
