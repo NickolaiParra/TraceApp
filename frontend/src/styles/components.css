@@ -1,0 +1,106 @@
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: var(--alto-control); padding: 0 18px; border-radius: var(--radio);
+  border: 1px solid transparent; font-weight: 700; font-size: var(--t-cuerpo);
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+  transition: background-color .15s, border-color .15s;
+}
+.btn--bloque { width: 100%; }
+.btn--sm { height: 36px; padding: 0 14px; }
+.btn--primario { background: var(--azul); color: var(--blanco); }
+.btn--primario:hover:not(:disabled) { background: var(--azul-hover); }
+.btn--secundario { background: var(--blanco); color: var(--azul); border-color: var(--borde); }
+.btn--secundario:hover:not(:disabled) { background: var(--azul-claro); }
+.btn--peligro { background: var(--blanco); color: var(--error); border-color: var(--borde); }
+.btn--enlace { background: none; border: none; color: var(--azul); height: auto; padding: 0; font-weight: 600; }
+.btn--enlace:hover { text-decoration: underline; }
+.btn:disabled { background: var(--borde); color: #6b7280; border-color: transparent; cursor: not-allowed; }
+.btn--cargando:disabled { background: var(--azul); color: var(--blanco); cursor: progress; }
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+  animation: girar .8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* Campos */
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo__etiqueta { font-weight: 700; font-size: var(--t-cuerpo); }
+.campo__control { position: relative; display: flex; }
+.campo__input {
+  width: 100%; height: var(--alto-control); padding: 0 12px;
+  border: 1px solid var(--borde-fuerte); border-radius: var(--radio); background: var(--blanco);
+}
+.campo__input::placeholder { color: var(--texto-sec); }
+.campo__input:focus { outline: none; border: 2px solid var(--azul); padding: 0 11px; }
+.campo__input:disabled { background: var(--gris-fondo); color: var(--texto-sec); }
+.campo--error .campo__input { border-color: var(--error); }
+.campo__input--icono { padding-right: 44px; }
+.campo__icono {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border: none; background: none; border-radius: var(--radio);
+  display: grid; place-items: center; cursor: pointer; color: var(--texto-sec);
+}
+.campo__mensaje { font-size: var(--t-pequeno); color: var(--error); }
+.campo__ayuda { font-size: var(--t-pequeno); color: var(--texto-sec); }
+
+/* Alertas */
+.alerta {
+  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px;
+  border-radius: var(--radio); font-size: var(--t-cuerpo);
+}
+.alerta--error { background: var(--error); color: var(--blanco); }
+.alerta--info { background: var(--azul-claro); color: var(--azul); }
+.alerta svg { flex: none; margin-top: 2px; }
+
+/* Etiquetas: estado, prioridad, SLA, rol */
+.etiqueta {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 4px; font-size: var(--t-pequeno); font-weight: 700; line-height: 18px;
+  white-space: nowrap;
+}
+.estado--por_aceptar { background: var(--gris-fondo); color: var(--texto-sec); }
+.estado--inicio { background: var(--azul-claro); color: var(--azul); }
+.estado--en_proceso { background: var(--azul); color: var(--blanco); }
+.estado--en_revision { background: var(--morado-fondo); color: var(--morado); }
+.estado--correccion { background: var(--error-fondo); color: var(--error); }
+.estado--finalizado { background: var(--exito-fondo); color: var(--exito); }
+.estado--rechazada { background: var(--error-fondo); color: var(--error); }
+.estado--cerrada_incumplimiento { background: var(--error); color: var(--blanco); }
+
+.prioridad--alta { background: var(--error-fondo); color: var(--prioridad-alta); }
+.prioridad--media { background: var(--advertencia-fondo); color: var(--advertencia); }
+.prioridad--baja { background: var(--azul-claro); color: var(--prioridad-baja); }
+
+.sla { background: none; padding: 0; }
+.sla--en_tiempo, .sla--entregada { color: var(--exito); }
+.sla--por_vencer, .sla--vence_manana { color: var(--advertencia); }
+.sla--vencida { color: var(--error); }
+.sla--no_iniciado { color: var(--texto-sec); }
+
+.rol--administrador_allianz { background: var(--azul); color: var(--blanco); }
+.rol--agencia { background: var(--azul-claro); color: var(--azul); }
+.rol--revisor { background: #fdf0e1; color: var(--advertencia); }
+.rol--solicitante { background: #e3f3ea; color: var(--exito); }
+
+/* Tarjetas */
+.tarjeta {
+  background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta);
+  padding: 20px; box-shadow: var(--sombra);
+}
+.tarjeta__titulo { font-size: var(--t-subtitulo); font-weight: 400; margin-bottom: 12px; }
+
+/* Avatar con iniciales */
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; background: var(--azul-claro); color: var(--azul);
+  font-size: var(--t-pequeno); font-weight: 700;
+}
+
+/* Estado vacío */
+.vacio {
+  border: 1px dashed var(--borde); border-radius: var(--radio-tarjeta);
+  padding: 32px 16px; text-align: center; color: var(--texto-sec);
+}
+.vacio strong { display: block; color: var(--texto); margin-bottom: 4px; font-weight: 400; }

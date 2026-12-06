@@ -1,0 +1,43 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import RutaProtegida from './auth/RutaProtegida'
+import AppLayout from './layout/AppLayout'
+import Login from './views/comun/Login'
+import VistaPendiente from './views/comun/VistaPendiente'
+
+const RUTAS = {
+  administrador_allianz: [
+    ['/allianz/tablero', 'Tablero de tareas - Allianz', 'Allianz · Seguimiento de producción audiovisual', 'M1'],
+    ['/allianz/metricas', 'Métricas', 'Administrador Allianz · Todas las áreas y todas las tareas', 'M7'],
+    ['/allianz/usuarios', 'Usuarios', 'Administrador Allianz · Crear cuentas, asignar rol y área, y desactivar accesos', 'M8'],
+  ],
+  agencia: [
+    ['/agencia/tablero', 'Tablero de tareas', 'Agencia · Seguimiento de producción audiovisual', 'M4'],
+    ['/agencia/metricas', 'Métricas', 'Agencia · TBWA', 'M7'],
+  ],
+  revisor: [
+    ['/jefe/bandeja', 'Bandeja de revisión', 'Aquí solo aparecen las tareas que Allianz te envía para revisión', 'M5'],
+    ['/jefe/metricas', 'Métricas', 'Jefe de área · Solo tareas que Allianz te envía', 'M7'],
+  ],
+  solicitante: [
+    ['/solicitante/solicitudes', 'Mis solicitudes', 'Solo ves las tareas de tu área', 'M6'],
+    ['/solicitante/metricas', 'Métricas', 'Solicitante · Solo tu área', 'M7'],
+  ],
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      {Object.entries(RUTAS).map(([rol, rutas]) => (
+        <Route key={rol} element={<RutaProtegida rol={rol} />}>
+          <Route element={<AppLayout />}>
+            {rutas.map(([ruta, titulo, subtitulo, modulo]) => (
+              <Route key={ruta} path={ruta} element={<VistaPendiente titulo={titulo} subtitulo={subtitulo} modulo={modulo} />} />
+            ))}
+          </Route>
+        </Route>
+      ))}
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  )
+}
