@@ -17,7 +17,10 @@ const OBLIGATORIOS = ['nombre', 'fechaLimite', 'area', 'tipo', 'responsable', 'd
 export default function ModalTarea({ base, tipos, areas, responsables, usuarioId, alCerrar, alGuardar }) {
   const duplicar = Boolean(base)
   const [datos, setDatos] = useState(() => duplicar
-    ? { ...VACIA, ...Object.fromEntries(Object.keys(VACIA).map((k) => [k, base[k] ?? VACIA[k]])), nombre: `${base.nombre} (copia)`, responsable: String(base.responsable), fechaLimite: '' }
+    ? { ...VACIA, ...Object.fromEntries(Object.keys(VACIA).map((k) => [k, base[k] ?? VACIA[k]])), nombre: `${base.nombre} (copia)`, responsable: String(base.responsable), fechaLimite: '',
+        // Un área o un tipo desactivado no se puede usar en una tarea nueva: se elige de nuevo.
+        area: areas.some((a) => a.prefijo === base.area) ? base.area : '',
+        tipo: tipos.some((t) => t.nombre === base.tipo && t.activo) ? base.tipo : '' }
     : VACIA)
   const [verInstrucciones, setVerInstrucciones] = useState(Boolean(datos.instrucciones))
   const [errorArchivo, setErrorArchivo] = useState('')
@@ -65,7 +68,7 @@ export default function ModalTarea({ base, tipos, areas, responsables, usuarioId
             ayuda={areas.length ? 'El ID se forma con el prefijo del área' : 'Crea las áreas en Usuarios › Áreas'} disabled={!areas.length}
             opciones={areas.map((a) => ({ valor: a.prefijo, texto: `${a.prefijo} · ${a.nombre}` }))} value={datos.area} onChange={set('area')} />
           <Selector etiqueta="Tipo de entregable *" placeholder="Selecciona el tipo"
-            opciones={tipos.map((t) => ({ valor: t.nombre, texto: t.nombre }))} value={datos.tipo} onChange={set('tipo')} />
+            opciones={tipos.filter((t) => t.activo).map((t) => ({ valor: t.nombre, texto: t.nombre }))} value={datos.tipo} onChange={set('tipo')} />
           <Selector etiqueta="Responsable en la agencia *" placeholder="Selecciona a la persona"
             opciones={responsables.map((u) => ({ valor: String(u.id), texto: `${u.nombre} · ${u.cargo}` }))} value={datos.responsable} onChange={set('responsable')} />
         </div>

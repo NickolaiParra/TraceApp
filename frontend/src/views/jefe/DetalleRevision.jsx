@@ -6,7 +6,7 @@ import Modal from '../../components/Modal'
 import CabeceraTarea from '../../components/detalle/CabeceraTarea'
 import { BotonDescarga } from '../../components/detalle/BriefArchivos'
 import { useSesion } from '../../auth/SesionContext'
-import { contarNoLeidas, listarAreas, obtenerRevision, responderRevision } from '../../services/api'
+import { listarAreas, obtenerRevision, responderRevision } from '../../services/api'
 import { ahora, fechaHora } from '../../utils'
 import { textoRevision } from './BandejaJefe'
 import '../allianz/tablero.css'
@@ -25,7 +25,6 @@ export default function DetalleRevision() {
   const [datos, setDatos] = useState(null)
   const [error, setError] = useState('')
   const [areas, setAreas] = useState([])
-  const [sinLeer, setSinLeer] = useState(0)
   const [resultado, setResultado] = useState('')
   const [nota, setNota] = useState('')
   const [confirmar, setConfirmar] = useState(false)
@@ -35,7 +34,6 @@ export default function DetalleRevision() {
   useEffect(() => {
     cargar()
     listarAreas().then(setAreas)
-    contarNoLeidas(usuario.rol).then(setSinLeer)
   }, [cargar, usuario.rol])
   const cerrar = useCallback(() => setConfirmar(false), [])
 
@@ -80,7 +78,7 @@ export default function DetalleRevision() {
   return (
     <>
       <CabeceraTarea tarea={tarea} areaNombre={areaNombre} base={`/jefe/tareas/${tarea.id}`} volverA="/jefe/bandeja" textoVolver="Volver a la bandeja"
-        inicio="/jefe/bandeja" textoInicio="Bandeja" sinLeer={sinLeer} sinPestanas />
+        inicio="/jefe/bandeja" textoInicio="Bandeja" sinPestanas />
       <div className="detalle-panel detalle-columnas detalle-revision">
         <div className="detalle-columnas__principal">
           <section className="tarjeta" aria-labelledby="info-general">

@@ -5,6 +5,7 @@ import Icono from '../components/Icono'
 import { Avatar } from '../components/Etiquetas'
 import { useSesion } from '../auth/SesionContext'
 import { ROLES } from '../data/catalogos'
+import { NotificacionesProvider } from './Notificaciones'
 import './layout.css'
 
 function Menu({ rol, alNavegar }) {
@@ -66,6 +67,7 @@ export default function AppLayout() {
   }
 
   return (
+    <NotificacionesProvider>
     <div className="app">
       <aside className="app__menu">
         <div className="app__logo"><Logo /></div>
@@ -100,5 +102,6 @@ export default function AppLayout() {
         <Outlet />
       </main>
     </div>
+    </NotificacionesProvider>
   )
 }

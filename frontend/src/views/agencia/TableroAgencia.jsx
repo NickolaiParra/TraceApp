@@ -6,7 +6,7 @@ import TarjetaTarea from '../../components/tablero/TarjetaTarea'
 import FiltrosTablero, { FILTROS_VACIOS, aplicarFiltros } from '../../components/tablero/FiltrosTablero'
 import { useSesion } from '../../auth/SesionContext'
 import useEsMovil from '../../hooks/useEsMovil'
-import { contarNoLeidas, listarAreas, listarResponsablesAgencia, listarTareas, listarTiposEntregable } from '../../services/api'
+import { listarAreas, listarResponsablesAgencia, listarTareas, listarTiposEntregable } from '../../services/api'
 import { NOMBRE_AGENCIA } from '../../data/catalogos'
 import '../allianz/tablero.css'
 
@@ -18,7 +18,6 @@ export default function TableroAgencia() {
   const [tipos, setTipos] = useState([])
   const [areas, setAreas] = useState([])
   const [responsables, setResponsables] = useState([])
-  const [sinLeer, setSinLeer] = useState(0)
   const [filtros, setFiltros] = useState(FILTROS_VACIOS)
   const [loMio, setLoMio] = useState(false)
   const [verFiltros, setVerFiltros] = useState(false)
@@ -28,7 +27,6 @@ export default function TableroAgencia() {
     listarTiposEntregable().then(setTipos)
     listarAreas().then(setAreas)
     listarResponsablesAgencia().then(setResponsables)
-    contarNoLeidas(usuario.rol).then(setSinLeer)
   }, [usuario.rol])
 
   const visibles = useMemo(
@@ -48,7 +46,7 @@ export default function TableroAgencia() {
       <Encabezado
         titulo="Tablero de tareas"
         subtitulo="Agencia · Seguimiento de producción audiovisual"
-        sinLeer={sinLeer}
+       
         acciones={<Boton variante="secundario" aria-pressed={loMio} className={loMio ? 'btn--activo' : ''} onClick={() => setLoMio((v) => !v)}>Lo mío</Boton>}
       />
 

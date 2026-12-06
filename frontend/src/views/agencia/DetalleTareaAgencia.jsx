@@ -14,7 +14,7 @@ import { ModalPausarSla, ModalRechazarTarea } from '../../components/detalle/Mod
 import NuevaVersion from './NuevaVersion'
 import { useSesion } from '../../auth/SesionContext'
 import {
-  aceptarTarea, cambiarEstado, contarNoLeidas, enviarMensaje, horasEnPausa, listarAreas, listarTiposEntregable,
+  aceptarTarea, cambiarEstado, enviarMensaje, horasEnPausa, listarAreas, listarTiposEntregable,
   listarUsuarios, obtenerTarea, pausarSla, reanudarSla, rechazarTarea, subirEntrega,
 } from '../../services/api'
 import { CAUSAS_AJUSTE, ESTADOS, NOMBRE_AGENCIA } from '../../data/catalogos'
@@ -42,7 +42,6 @@ export default function DetalleTareaAgencia() {
   const [usuarios, setUsuarios] = useState([])
   const [areas, setAreas] = useState([])
   const [tipos, setTipos] = useState([])
-  const [sinLeer, setSinLeer] = useState(0)
   const [modal, setModal] = useState(null)
   const [cambiando, setCambiando] = useState(false)
   const base = `/agencia/tareas/${id}`
@@ -53,7 +52,6 @@ export default function DetalleTareaAgencia() {
     listarUsuarios().then(setUsuarios)
     listarAreas().then(setAreas)
     listarTiposEntregable().then(setTipos)
-    contarNoLeidas(usuario.rol).then(setSinLeer)
   }, [recargar, usuario.rol])
   const cerrar = useCallback(() => setModal(null), [])
 
@@ -262,7 +260,7 @@ export default function DetalleTareaAgencia() {
   return (
     <>
       <CabeceraTarea tarea={tarea} areaNombre={areaNombre} base={base} volverA="/agencia/tablero" inicio="/agencia/tablero"
-        textoBrief="Brief y entregables" sinLeer={sinLeer} accion={botonPausa} />
+        textoBrief="Brief y entregables" accion={botonPausa} />
       <div className={`detalle-panel detalle-agencia${pestana ? '' : ' detalle-agencia--resumen'}`}>{contenido}</div>
       <Pie izquierda={`${NOMBRE_AGENCIA} · Agencia · Seguimiento de producción audiovisual`} derecha={`Actualizado: ${fechaHora(ahora())}`} />
 

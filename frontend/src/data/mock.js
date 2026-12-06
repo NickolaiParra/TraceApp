@@ -18,6 +18,13 @@ export const usuarios = [
   { id: 12, nombre: 'Ricardo Peña', correo: 'ricardo.pena@allianz.co', rol: 'administrador_allianz', area: null, cargo: 'Administrador Allianz', activo: true },
 ]
 
+// Último acceso de cada cuenta en el escenario de ejemplo (V-10 · Usuarios).
+export const ultimosAccesos = {
+  1: '2026-11-06T08:45', 2: '2026-11-06T08:10', 3: '2026-11-06T09:05', 4: '2026-11-05T17:40', 5: '2026-11-05T16:20',
+  6: '2026-11-06T09:35', 7: '2026-11-04T11:00', 8: '2026-11-03T15:30', 9: '2026-11-05T10:15', 10: '2026-11-06T07:50',
+  11: '2026-10-21T12:00', 12: '2026-11-05T18:05',
+}
+
 // Cuenta que usa cada botón de «Acceso de demostración» en el inicio de sesión.
 export const cuentasDemo = {
   administrador_allianz: 'laura.gomez@allianz.co',
@@ -36,11 +43,11 @@ export const areas = [
 ]
 
 export const tiposEntregable = [
-  { id: 1, nombre: 'Video corporativo', horasEntrega: 120, horasAjuste: 48, maxRondas: 3 },
-  { id: 2, nombre: 'Video de campaña', horasEntrega: 120, horasAjuste: 48, maxRondas: 3 },
-  { id: 3, nombre: 'Video de formación', horasEntrega: 96, horasAjuste: 48, maxRondas: 3 },
-  { id: 4, nombre: 'Pieza para redes', horasEntrega: 48, horasAjuste: 24, maxRondas: 3 },
-  { id: 5, nombre: 'Animación', horasEntrega: 96, horasAjuste: 48, maxRondas: 3 },
+  { id: 1, nombre: 'Video corporativo', horasEntrega: 120, horasAjuste: 48, maxRondas: 3, activo: true },
+  { id: 2, nombre: 'Video de campaña', horasEntrega: 120, horasAjuste: 48, maxRondas: 3, activo: true },
+  { id: 3, nombre: 'Video de formación', horasEntrega: 96, horasAjuste: 48, maxRondas: 3, activo: true },
+  { id: 4, nombre: 'Pieza para redes', horasEntrega: 48, horasAjuste: 24, maxRondas: 3, activo: true },
+  { id: 5, nombre: 'Animación', horasEntrega: 96, horasAjuste: 48, maxRondas: 3, activo: true },
 ]
 
 const brief = (nombre, tamano = '2,4 MB') => ({ nombre, tamano, tipo: 'PDF' })
@@ -103,7 +110,31 @@ export const tareas = [
   },
 ]
 
-export const notificacionesSinLeer = { administrador_allianz: 3, agencia: 2, revisor: 1, solicitante: 1 }
+// Notificaciones de ejemplo (V-02). «para» indica a quién llega: un rol, y opcionalmente un usuario o un área.
+export const notificaciones = [
+  { id: 1, para: { rol: 'administrador_allianz' }, tipo: 'entrega', tarea: 'MK-207', fecha: '2026-11-06T09:00', leida: false,
+    titulo: 'Entrega por aprobar · MK-207', descripcion: 'Andrés Ruiz cargó la v3 (16:9 + adaptación 9:16) de «Campaña de seguridad vial».' },
+  { id: 2, para: { rol: 'administrador_allianz' }, tipo: 'revision', tarea: 'MK-207', fecha: '2026-11-06T09:40', leida: false,
+    titulo: 'Revisión del Jefe de área · MK-207', descripcion: 'Marta López sugiere ajustes sobre la v3. Su nota está en Comunicación.' },
+  { id: 3, para: { rol: 'administrador_allianz' }, tipo: 'comentario', tarea: 'MK-207', fecha: '2026-11-06T09:10', leida: false,
+    titulo: 'Comentario nuevo · MK-207', descripcion: 'Andrés Ruiz: «Cargamos el ZIP v3 con ambas proporciones y el cierre acordado».' },
+  { id: 4, para: { rol: 'administrador_allianz' }, tipo: 'sla', tarea: 'MK-205', fecha: '2026-11-02T18:00', leida: true,
+    titulo: 'SLA vencido · MK-205', descripcion: '«Lanzamiento vida y salud» superó su fecha límite.' },
+  { id: 5, para: { rol: 'agencia' }, tipo: 'tarea', tarea: 'TH-301', fecha: '2026-11-03T08:30', leida: false,
+    titulo: 'Nueva tarea por aceptar · TH-301', descripcion: 'Allianz creó «Bienvenida al equipo» (Animación). Acéptala o recházala para iniciar el SLA.' },
+  { id: 6, para: { rol: 'agencia' }, tipo: 'ajuste', tarea: 'MK-205', fecha: '2026-11-05T15:00', leida: false,
+    titulo: 'Nueva ronda de ajuste · MK-205', descripcion: 'Allianz envió el paquete de ajustes de la ronda 2.' },
+  { id: 7, para: { rol: 'agencia' }, tipo: 'prioridad', tarea: 'CV-102', fecha: '2026-11-04T12:00', leida: true,
+    titulo: 'Prioridad actualizada · CV-102', descripcion: '«Jornada de bienestar» pasó de Media a Alta.' },
+  { id: 8, para: { rol: 'revisor', usuario: 6 }, tipo: 'revision', tarea: 'MK-204', fecha: '2026-11-05T10:00', leida: false,
+    titulo: 'Entrega para revisar · MK-204', descripcion: 'Allianz te envió la v2 de «Campaña seguro de auto».' },
+  { id: 9, para: { rol: 'revisor', usuario: 6 }, tipo: 'revision', tarea: 'MK-207', fecha: '2026-11-06T09:30', leida: true,
+    titulo: 'Entrega para revisar · MK-207', descripcion: 'Allianz te envió la v3 de «Campaña de seguridad vial».' },
+  { id: 10, para: { rol: 'solicitante', area: 'MK' }, tipo: 'finalizada', tarea: 'MK-206', fecha: '2026-11-03T10:00', leida: false,
+    titulo: 'Solicitud finalizada · MK-206', descripcion: '«Cierre de campaña digital» fue aprobada. El material ya está disponible.' },
+  { id: 11, para: { rol: 'solicitante', area: 'MK' }, tipo: 'entrega', tarea: 'MK-207', fecha: '2026-11-06T09:00', leida: true,
+    titulo: 'Nueva entrega en revisión · MK-207', descripcion: 'La agencia entregó la v3 de «Campaña de seguridad vial».' },
+]
 
 // Detalle de las tareas de ejemplo: entregas versionadas, línea de tiempo, rondas de ajuste,
 // chat con la agencia y notas privadas del Jefe de área. Las tareas sin detalle aquí

@@ -1,7 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
 import { EtiquetaEstado, EtiquetaPrioridad } from '../Etiquetas'
 import MenuTarjeta from '../tablero/MenuTarjeta'
-import Icono from '../Icono'
+import { Campana } from '../../layout/Notificaciones'
 
 export const PESTANAS = [
   ['', 'Resumen'],
@@ -11,7 +11,7 @@ export const PESTANAS = [
 ]
 
 // Cabecera común del detalle de tarea: migas, volver, etiquetas, título, opciones y pestañas.
-export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoVolver = 'Volver al tablero', sinLeer = 0, opciones, accion, seccion, inicio = '/allianz/tablero', textoBrief, textoInicio = 'Tablero', sinPestanas = false }) {
+export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoVolver = 'Volver al tablero', opciones, accion, seccion, inicio = '/allianz/tablero', textoBrief, textoInicio = 'Tablero', sinPestanas = false }) {
   return (
     <div className="cabecera-tarea">
       <div className="cabecera-tarea__barra">
@@ -21,10 +21,7 @@ export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoV
             : <span aria-current="page">Detalle de tarea</span>}
         </nav>
         <div className="encabezado__acciones">
-          <button type="button" className="campana" aria-label={`Notificaciones, ${sinLeer} sin leer`}>
-            <Icono nombre="campana" />
-            {sinLeer > 0 && <span className="campana__contador" aria-hidden="true">{sinLeer}</span>}
-          </button>
+          <Campana />
           <Link to={volverA} className="btn btn--secundario btn--sm"><span aria-hidden="true">←</span> {textoVolver}</Link>
         </div>
       </div>

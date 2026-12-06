@@ -5,7 +5,7 @@ import { EtiquetaEstado } from '../../components/Etiquetas'
 import { useSesion } from '../../auth/SesionContext'
 import useEsMovil from '../../hooks/useEsMovil'
 import { ESTADOS } from '../../data/catalogos'
-import { RESULTADOS_REVISION, contarNoLeidas, listarAreas, listarRevisiones } from '../../services/api'
+import { RESULTADOS_REVISION, listarAreas, listarRevisiones } from '../../services/api'
 import { ahora, fecha, fechaCorta, fechaHora } from '../../utils'
 import '../allianz/tablero.css'
 import '../allianz/detalle.css'
@@ -28,7 +28,6 @@ export default function BandejaJefe() {
   const esMovil = useEsMovil()
   const [filas, setFilas] = useState(null)
   const [areas, setAreas] = useState([])
-  const [sinLeer, setSinLeer] = useState(0)
   const [pestana, setPestana] = useState('todas')
   const [filtros, setFiltros] = useState(FILTROS)
   const [verFiltros, setVerFiltros] = useState(false)
@@ -36,7 +35,6 @@ export default function BandejaJefe() {
   useEffect(() => {
     listarRevisiones(usuario.id).then(setFilas)
     listarAreas().then(setAreas)
-    contarNoLeidas(usuario.rol).then(setSinLeer)
   }, [usuario.id, usuario.rol])
 
   const area = areas.find((a) => a.prefijo === usuario.area)?.nombre
@@ -102,7 +100,7 @@ export default function BandejaJefe() {
   return (
     <>
       <Encabezado titulo="Bandeja de revisión"
-        subtitulo={`${area ? `${area} · ` : ''}Aquí solo aparecen las tareas que Allianz te envía para revisión`} sinLeer={sinLeer} />
+        subtitulo={`${area ? `${area} · ` : ''}Aquí solo aparecen las tareas que Allianz te envía para revisión`} />
 
       <div className="indicadores">
         {indicadores.map(([texto, valor, tono]) => (

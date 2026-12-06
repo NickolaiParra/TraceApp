@@ -9,7 +9,7 @@ import { exportarExcel, exportarPdf } from '../../components/metricas/exportar'
 import { PERIODOS } from '../../components/metricas/calculo'
 import { useSesion } from '../../auth/SesionContext'
 import useEsMovil from '../../hooks/useEsMovil'
-import { contarNoLeidas, listarAreas, listarResponsablesAgencia, listarTareasMetricas, listarTiposEntregable } from '../../services/api'
+import { listarAreas, listarResponsablesAgencia, listarTareasMetricas, listarTiposEntregable } from '../../services/api'
 import { ROLES } from '../../data/catalogos'
 import { ahora, fechaHora } from '../../utils'
 import './metricas.css'
@@ -20,7 +20,6 @@ export default function Metricas() {
   const esMovil = useEsMovil()
   const [tareas, setTareas] = useState(null)
   const [ctx, setCtx] = useState({ tipos: [], areas: [], responsables: [] })
-  const [sinLeer, setSinLeer] = useState(0)
   const [filtros, setFiltros] = useState(FILTROS_INICIALES)
   const [verFiltros, setVerFiltros] = useState(false)
   const [modal, setModal] = useState(null)
@@ -29,7 +28,6 @@ export default function Metricas() {
     listarTareasMetricas().then(setTareas)
     Promise.all([listarTiposEntregable(), listarAreas(), listarResponsablesAgencia()])
       .then(([tipos, areas, responsables]) => setCtx({ tipos, areas, responsables }))
-    contarNoLeidas(usuario.rol).then(setSinLeer)
   }, [usuario.rol])
 
   const informe = useMemo(() => (tareas ? armarInforme(usuario.rol, tareas, filtros, { ...ctx, usuario }) : null), [tareas, filtros, ctx, usuario])
@@ -56,7 +54,7 @@ export default function Metricas() {
 
   return (
     <>
-      <Encabezado titulo={informe?.titulo ?? 'Métricas'} subtitulo={informe?.subtitulo} sinLeer={sinLeer}
+      <Encabezado titulo={informe?.titulo ?? 'Métricas'} subtitulo={informe?.subtitulo}
         acciones={<Boton variante="secundario" disabled={!informe} onClick={() => setModal({ tipo: 'exportar' })}>Exportar</Boton>} />
 
       {!informe ? <p className="cargando" role="status">Calculando métricas…</p> : (
