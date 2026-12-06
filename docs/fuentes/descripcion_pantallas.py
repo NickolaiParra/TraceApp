@@ -181,16 +181,16 @@ vista("V-12", "Detalle de tarea · Resumen (Agencia)", "Agencia", "Vista con pes
       "actividad de la tarea; el SLA aparece como «No iniciado». Con la tarea aceptada: tarjeta «Estado de la tarea» con el "
       "estado actual y las transiciones permitidas (Inicio → En proceso, En proceso → En revisión, Corrección → En revisión) "
       "y tarjeta «Tiempo de producción» para pausar el SLA.",
-      "Aceptar tarea, Rechazar tarea, cambiar estado, Pausar SLA.",
-      "Por aceptar · En curso · Esperando respuesta del cliente (sin cambios de estado disponibles). Modales Rechazar tarea y Pausar SLA.",
+      "Aceptar tarea, Rechazar tarea, Iniciar producción (Inicio → En proceso), Pausar SLA y Reanudar SLA (también desde el encabezado).",
+      "Por aceptar · Rechazada (causa visible, SLA no iniciado) · En curso · Corrección (muestra la causa de la ronda) · Esperando respuesta del cliente (sin cambios de estado disponibles) · SLA en pausa (motivo y tiempo conservado). Modales Rechazar tarea y Pausar SLA.",
       "HU-06, HU-07, HU-09, HU-11, HU-21",
       "Agencia / Detalle de tarea / Por aceptar, Agencia / Detalle de tarea / Resumen, Agencia / Detalle de tarea / "
       "Rechazar tarea, Agencia / Detalle de tarea / Pausar SLA")
 vista("V-13", "Detalle de tarea · Brief y entregables (Agencia)", "Agencia", "Pestaña",
       "Consultar el brief y cargar nuevas versiones del entregable.",
       "Brief de producción, Instrucciones adicionales, Documento original adjunto e Historial de entregables (igual que en "
-      "Allianz). Tarjeta «Nueva versión · Carga local»: imágenes, PDF o video de hasta 250 MB, zona para arrastrar o "
-      "seleccionar archivo, archivo preparado y aviso de la próxima versión (vN) que se generará.",
+      "Allianz). Tarjeta «Nueva versión · Carga local»: imágenes, PDF, video o ZIP de hasta 250 MB, zona para arrastrar o "
+      "seleccionar archivo, archivo preparado, descripción opcional y aviso de la próxima versión (vN). Al enviar, la tarea pasa a En revisión.",
       "Seleccionar archivo, Quitar, Enviar nueva versión, descargar versiones.",
       "El envío se habilita solo cuando corresponde según el estado de la tarea.",
       "HU-10, HU-13", "Agencia / Detalle de tarea / Brief y entregables")

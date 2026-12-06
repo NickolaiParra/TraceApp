@@ -64,8 +64,28 @@ function detalleDe(tarea) {
       entregas: [], rondas: [], mensajes: [], notas: [], notasInternas: [], revision: null,
       eventos: [{ fecha: tarea.fechaCreacion, titulo: 'Tarea creada · Por aceptar', detalle: `${nombreUsuario(tarea.responsableAllianz)} registra el brief original.`, tipo: 'principal' }],
     }
+    if (DATOS_DEMO && !['por_aceptar', 'rechazada'].includes(tarea.estado)) completarEjemplo(tarea, detalles[tarea.id])
   }
   return detalles[tarea.id]
+}
+
+// Tareas de ejemplo sin historial propio: se completan con una aceptación y sus entregas
+// para que su detalle sea coherente con el estado que muestran en el tablero.
+function completarEjemplo(tarea, d) {
+  const mas = (iso, horas) => new Date(new Date(`${iso}Z`).getTime() + horas * 3600000).toISOString().slice(0, 16)
+  // La aceptación se ubica para que el SLA consumido coincida con la etiqueta de SLA del tablero.
+  const horas = datos.tiposEntregable.find((t) => t.nombre === tarea.tipo)?.horasEntrega ?? 120
+  const consumido = { en_tiempo: 0.5, por_vencer: 0.8, vence_manana: 0.85, vencida: 1.1, entregada: 0.7 }[tarea.sla] ?? 0.5
+  const desdeAhora = mas(ahora(), -Math.round(horas * consumido))
+  d.aceptadaEn = desdeAhora > tarea.fechaCreacion ? desdeAhora : mas(tarea.fechaCreacion, 1)
+  d.eventos.push({ fecha: d.aceptadaEn, titulo: 'Aceptación de la agencia → Inicio', detalle: `${nombreUsuario(tarea.responsable)} acepta. Comienza el SLA.`, tipo: 'principal' })
+  const versiones = ['en_revision', 'finalizado'].includes(tarea.estado) ? Math.max(tarea.ronda, 1) : tarea.estado === 'correccion' ? Math.max(tarea.ronda - 1, 1) : 0
+  for (let v = 1; v <= versiones; v += 1) {
+    const fecha = mas(d.aceptadaEn, Math.round((horas * Math.min(consumido, 1) * v) / (versiones + 0.5)))
+    d.entregas.push({ version: v, ronda: v, archivo: `${tarea.id}_v${v}.mp4`, tipo: 'MP4', tamano: `${40 + v * 6} MB`, fecha, descripcion: v === 1 ? 'Primera propuesta' : `Ajustes de la ronda ${v - 1}`, autor: tarea.responsable })
+    d.eventos.push({ fecha, titulo: `Entrega v${v} → En revisión`, detalle: `Ronda de ajuste ${v} · ${tarea.id}_v${v}.mp4`, tipo: 'principal' })
+  }
+  if (tarea.estado === 'finalizado') d.corteSla = d.entregas.at(-1)?.fecha ?? null
 }
 const registrar = (tarea, evento) => detalleDe(tarea).eventos.push({ fecha: ahora(), tipo: 'principal', ...evento })
 
@@ -238,5 +258,95 @@ export async function solicitarAjustes(id, { causa, mensaje, adjuntos }, usuario
   d.borrador = null
   d.revision = null
   tareas = tareas.map((t) => (t.id === id ? { ...t, estado: 'correccion', ronda: nueva } : t))
+  return obtenerTarea(id)
+}
+
+// ---------------------------------------------------------------------------
+// Agencia: aceptación, estados de producción, pausas del SLA y nuevas versiones
+
+// Transiciones que la agencia puede hacer directamente. Pasar a «En revisión» ocurre al enviar una versión.
+export const TRANSICIONES_AGENCIA = { inicio: ['en_proceso'] }
+const actualizar = (id, cambios) => { tareas = tareas.map((t) => (t.id === id ? { ...t, ...cambios } : t)) }
+
+// POST /tareas/:id/aceptar · la tarea pasa a Inicio y comienza el SLA
+export async function aceptarTarea(id, usuarioId) {
+  await espera(500)
+  const tarea = tareas.find((t) => t.id === id)
+  if (tarea.estado !== 'por_aceptar') throw new ErrorApi('estado', 'La tarea ya no está por aceptar.')
+  const d = detalleDe(tarea)
+  d.aceptadaEn = ahora()
+  actualizar(id, { estado: 'inicio', sla: 'en_tiempo' })
+  registrar(tarea, { titulo: 'Aceptación de la agencia → Inicio', detalle: `${nombreUsuario(usuarioId)} acepta. Comienza el SLA.` })
+  return obtenerTarea(id)
+}
+
+// POST /tareas/:id/rechazar · causa obligatoria; el SLA no se inicia
+export async function rechazarTarea(id, causa, usuarioId) {
+  await espera(500)
+  if (!causa?.trim()) throw new ErrorApi('validacion', 'La causa es obligatoria para rechazar la tarea.')
+  const tarea = tareas.find((t) => t.id === id)
+  const d = detalleDe(tarea)
+  d.rechazo = { causa: causa.trim(), fecha: ahora(), por: usuarioId }
+  actualizar(id, { estado: 'rechazada', sla: 'no_iniciado' })
+  registrar(tarea, { titulo: 'Tarea rechazada por la agencia', detalle: `${nombreUsuario(usuarioId)} · ${causa.trim()}`, tipo: 'ajuste' })
+  return obtenerTarea(id)
+}
+
+// PATCH /tareas/:id/estado
+export async function cambiarEstado(id, estado, usuarioId) {
+  await espera(400)
+  const tarea = tareas.find((t) => t.id === id)
+  if (!TRANSICIONES_AGENCIA[tarea.estado]?.includes(estado)) throw new ErrorApi('estado', 'Ese cambio de estado no está permitido.')
+  actualizar(id, { estado })
+  registrar(tarea, { titulo: 'Producción iniciada → En proceso', detalle: `${nombreUsuario(usuarioId)} inicia la producción.` })
+  return obtenerTarea(id)
+}
+
+// Horas en pausa (pausas cerradas y la pausa en curso hasta «hasta»).
+export function horasEnPausa(detalle, hasta) {
+  const cerradas = (detalle.pausas ?? []).reduce((s, p) => s + (new Date(p.hasta) - new Date(p.desde)), 0)
+  const abierta = detalle.pausa ? Math.max(0, new Date(hasta) - new Date(detalle.pausa.desde)) : 0
+  return Math.floor((cerradas + abierta) / 3600000)
+}
+
+// POST /tareas/:id/pausas · el tiempo consumido se conserva; no se reinicia el SLA
+export async function pausarSla(id, motivo, usuarioId) {
+  await espera(500)
+  if (!motivo?.trim()) throw new ErrorApi('validacion', 'El motivo es obligatorio para pausar el SLA.')
+  const tarea = tareas.find((t) => t.id === id)
+  const d = detalleDe(tarea)
+  d.pausa = { desde: ahora(), motivo: motivo.trim(), por: usuarioId }
+  registrar(tarea, { titulo: 'SLA en pausa', detalle: `${nombreUsuario(usuarioId)} · ${motivo.trim()}`, tipo: 'ajuste' })
+  return obtenerTarea(id)
+}
+
+// POST /tareas/:id/pausas/reanudar
+export async function reanudarSla(id, usuarioId) {
+  await espera(400)
+  const tarea = tareas.find((t) => t.id === id)
+  const d = detalleDe(tarea)
+  if (!d.pausa) return obtenerTarea(id)
+  d.pausas = [...(d.pausas ?? []), { ...d.pausa, hasta: ahora() }]
+  d.pausa = null
+  registrar(tarea, { titulo: 'SLA reanudado', detalle: `${nombreUsuario(usuarioId)} reanuda el tiempo de producción.` })
+  return obtenerTarea(id)
+}
+
+// POST /tareas/:id/entregas · crea la siguiente versión (vN) y la tarea pasa a En revisión
+export async function subirEntrega(id, { archivo, tipo, tamano, descripcion }, usuarioId) {
+  await espera(800)
+  const tarea = tareas.find((t) => t.id === id)
+  if (!['en_proceso', 'correccion'].includes(tarea.estado)) throw new ErrorApi('estado', 'La tarea no admite una nueva versión en su estado actual.')
+  const d = detalleDe(tarea)
+  const version = (d.entregas.at(-1)?.version ?? 0) + 1
+  const ronda = Math.max(tarea.ronda, 1)
+  const fecha = ahora()
+  d.entregas.push({ version, ronda, archivo, tipo, tamano, fecha, descripcion: descripcion?.trim() || `Versión ${version}`, autor: usuarioId,
+    resumen: `${descripcion?.trim() || `Versión ${version}`}. Enviada el ${fecha.slice(8, 10)}/${fecha.slice(5, 7)} a las ${fecha.slice(11, 16)}. Pendiente de revisión de Allianz.` })
+  const rondaAbierta = d.rondas.find((r) => r.numero === tarea.ronda)
+  if (rondaAbierta && rondaAbierta.version < version) rondaAbierta.resultado = `Entregado en v${version} · Pendiente de revisión`
+  d.revision = null
+  actualizar(id, { estado: 'en_revision' })
+  registrar(tarea, { titulo: `Entrega v${version} → En revisión`, detalle: `Ronda de ajuste ${ronda} · ${archivo} · ${tamano}` })
   return obtenerTarea(id)
 }

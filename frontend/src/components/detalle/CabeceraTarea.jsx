@@ -11,7 +11,7 @@ export const PESTANAS = [
 ]
 
 // Cabecera común del detalle de tarea: migas, volver, etiquetas, título, opciones y pestañas.
-export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoVolver = 'Volver al tablero', sinLeer = 0, opciones, seccion, inicio = '/allianz/tablero' }) {
+export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoVolver = 'Volver al tablero', sinLeer = 0, opciones, accion, seccion, inicio = '/allianz/tablero', textoBrief }) {
   return (
     <div className="cabecera-tarea">
       <div className="cabecera-tarea__barra">
@@ -37,18 +37,19 @@ export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoV
           </p>
           <h1 className="encabezado__titulo">{tarea.nombre}</h1>
           <p className="encabezado__subtitulo">
-            {areaNombre} · {tarea.tipo}{tarea.ronda > 0 && ` · Ronda de ajuste ${tarea.ronda}`}
+            {areaNombre} · {tarea.tipo}{tarea.ronda > 0 ? ` · Ronda de ajuste ${tarea.ronda}` : tarea.estado === 'por_aceptar' ? ' · Pendiente de aceptación' : ''}
           </p>
         </div>
-        {opciones?.length > 0 && (
+        {(opciones?.length > 0 || accion) && (
           <div className="cabecera-tarea__opciones">
-            <MenuTarjeta tarea={tarea} opciones={opciones} etiqueta="Opciones" />
+            {accion}
+            {opciones?.length > 0 && <MenuTarjeta tarea={tarea} opciones={opciones} etiqueta="Opciones" />}
           </div>
         )}
       </div>
       <nav className="pestanas" aria-label="Secciones de la tarea">
         {PESTANAS.map(([ruta, texto]) => (
-          <NavLink key={ruta} end to={ruta ? `${base}/${ruta}` : base} className="pestanas__enlace">{texto}</NavLink>
+          <NavLink key={ruta} end to={ruta ? `${base}/${ruta}` : base} className="pestanas__enlace">{ruta === 'brief' && textoBrief ? textoBrief : texto}</NavLink>
         ))}
       </nav>
     </div>
