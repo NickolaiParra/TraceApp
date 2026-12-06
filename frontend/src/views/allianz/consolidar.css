@@ -1,0 +1,32 @@
+/* V-08 · Consolidar observaciones */
+.consolidar { display: flex; flex-direction: column; gap: 20px; }
+.consolidar__titulo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.consolidar__titulo h2 { font-size: var(--t-subtitulo); font-weight: 700; margin-bottom: 4px; }
+.etiqueta--borrador { background: var(--azul-claro); color: var(--azul); }
+.resumen-entrega { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 16px 24px; align-items: start; border-left: 4px solid var(--morado); }
+.resumen-entrega p + p { margin-top: 4px; }
+.resumen-entrega__sla .sla-medidor { margin-top: 8px; }
+.opciones--causa { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.opciones--causa .opcion > span { font-weight: 600; font-size: 13px; text-align: center; padding: 0 8px; }
+.consolidar__mensaje { min-height: 200px; }
+.previa__sobre { background: var(--fondo); border-radius: var(--radio-tarjeta); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.previa__resumen { font-size: var(--t-pequeno); font-weight: 700; color: var(--azul); margin-top: 4px; }
+.previa__mensaje { background: var(--azul-claro); border-radius: var(--radio-tarjeta); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.previa__texto { white-space: pre-line; overflow-wrap: anywhere; }
+.previa__nota { font-size: var(--t-pequeno); font-weight: 700; color: var(--azul); }
+.consolidar__aviso { align-items: flex-start; }
+.consolidar__aviso p + p { margin-top: 4px; color: var(--texto-sec); }
+.consolidar__acciones { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.consolidar__acciones-der { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 1100px) {
+  .resumen-entrega { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .consolidar__titulo { flex-direction: column; }
+  .resumen-entrega { grid-template-columns: 1fr; }
+  .opciones--causa { grid-template-columns: 1fr; }
+  .consolidar__acciones { flex-direction: column-reverse; }
+  .consolidar__acciones-der { flex-direction: column-reverse; }
+  .consolidar__acciones .btn { width: 100%; }
+}

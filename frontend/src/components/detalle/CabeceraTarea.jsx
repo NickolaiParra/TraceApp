@@ -11,12 +11,14 @@ export const PESTANAS = [
 ]
 
 // Cabecera común del detalle de tarea: migas, volver, etiquetas, título, opciones y pestañas.
-export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoVolver = 'Volver al tablero', sinLeer = 0, opciones }) {
+export default function CabeceraTarea({ tarea, areaNombre, base, volverA, textoVolver = 'Volver al tablero', sinLeer = 0, opciones, seccion, inicio = '/allianz/tablero' }) {
   return (
     <div className="cabecera-tarea">
       <div className="cabecera-tarea__barra">
         <nav aria-label="Migas de pan" className="encabezado__migas">
-          <Link to={volverA}>Tablero</Link> / <span aria-current="page">Detalle de tarea</span>
+          <Link to={inicio}>Tablero</Link> / {seccion
+            ? <><Link to={base}>Detalle de tarea</Link> / <span aria-current="page">{seccion}</span></>
+            : <span aria-current="page">Detalle de tarea</span>}
         </nav>
         <div className="encabezado__acciones">
           <button type="button" className="campana" aria-label={`Notificaciones, ${sinLeer} sin leer`}>

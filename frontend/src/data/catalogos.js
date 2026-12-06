@@ -63,6 +63,9 @@ export const SLA = {
   no_iniciado: 'No iniciado',
 }
 
+// Nombre de la agencia que ve Allianz.
+export const NOMBRE_AGENCIA = 'TBWA'
+
 export const CAUSAS_AJUSTE = {
   error_agencia: 'Error de la agencia',
   solicitud_poco_clara: 'Solicitud poco clara',

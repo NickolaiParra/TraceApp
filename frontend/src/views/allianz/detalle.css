@@ -79,6 +79,7 @@
 .rondas li, .docs-chat li { padding: 12px 0; border-bottom: 1px solid var(--borde); display: flex; flex-direction: column; gap: 4px; }
 .rondas li:last-child, .docs-chat li:last-child { border-bottom: none; }
 .rondas__cabecera { display: flex; justify-content: space-between; gap: 8px; }
+.rondas__descripcion { white-space: pre-line; }
 .rondas__causa { font-size: var(--t-pequeno); font-weight: 700; color: var(--azul); }
 .docs-chat .btn--enlace { align-self: flex-start; font-size: 13px; text-decoration: underline; }
 
