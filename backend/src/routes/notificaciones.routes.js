@@ -24,6 +24,19 @@ router.get('/', async (req, res) => {
   }
 });
 
+// 53. PATCH /api/v1/notificaciones/leer-todas (Todos) · marca como leídas todas las del usuario
+router.patch('/leer-todas', async (req, res) => {
+  try {
+    const { rowCount } = await db.query(
+      'UPDATE notificacion SET leida = true WHERE usuario_id = $1 AND leida = false',
+      [req.user.id]
+    );
+    res.json({ ok: true, marcadas: rowCount });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
 // 39. PATCH /api/v1/notificaciones/:id/leer (Todos)
 router.patch('/:id/leer', async (req, res) => {
   try {

@@ -50,18 +50,20 @@ Una tarea también puede terminar como `rechazada` (la agencia la devuelve antes
 | Capa | Tecnología |
 |---|---|
 | Frontend | SPA en React, con componentes organizados en átomos, organismos y vistas por rol |
-| Backend | Node.js con Express (API REST bajo `/api/v1`, 39 endpoints) |
+| Backend | Node.js con Express (API REST bajo `/api/v1`, 54 endpoints) |
 | Base de datos | PostgreSQL alojada en Neon, con claves UUID, tipos ENUM propios y bitácora de eventos |
-| Archivos | Almacenamiento con claves por tarea/versión y URLs prefirmadas |
+| Archivos | URLs prefirmadas: disco local en desarrollo o cualquier servicio compatible con S3 (MinIO, R2, AWS S3) |
 | Despliegue | Docker Compose, Nginx como proxy inverso y TLS con Let's Encrypt |
 
 El control de acceso por rol (RBAC) se aplica en el backend mediante JWT con revocación al cerrar sesión. Las respuestas se filtran según quién consulta, de modo que la agencia no recibe datos personales del equipo de Allianz ni las notas privadas de los revisores (Ley 1581 de 2012, ISO/IEC 27001:2022).
 
-El backend corre localmente en `http://localhost:4000` (`npm run dev` dentro de `backend/`) y se conecta directamente a la base de datos compartida en Neon. Solo se distribuye por canal interno el archivo `.env` con las credenciales y parámetros de conexión requeridos.
+El backend corre localmente en `http://localhost:4000` (`npm run dev` dentro de `backend/`) y se conecta directamente a la base de datos compartida en Neon. Solo se distribuye por canal interno el archivo `.env` con las credenciales y parámetros de conexión requeridos. Las variables disponibles están en `backend/.env.example`.
+
+Al arrancar, el backend aplica las migraciones pendientes de `backend/src/db/migraciones` (también con `npm run migrar`). Cada migración se registra en la tabla `schema_migracion` y se aplica una sola vez. Las migraciones solo agregan tablas y columnas; no borran datos de la base compartida.
 
 ## Base de datos (Neon / PostgreSQL)
 
-La base de datos está compuesta por 9 tablas en el esquema `public`, con identificadores UUID (salvo `evento_tarea.id` secuencial) y tipos ENUM estrictos:
+La base de datos está compuesta por 12 tablas en el esquema `public`, con identificadores UUID (salvo `evento_tarea.id` secuencial) y tipos ENUM estrictos:
 
 - `usuario`: cuentas del sistema, credenciales (`password_hash`), rol (`ADM`, `AGE`, `REV`, `SOL`), área y estado `activo`.
 - `proyecto`: agrupador de tareas con nombre, objetivo y prioridad.
@@ -72,6 +74,11 @@ La base de datos está compuesta por 9 tablas en el esquema `public`, con identi
 - `ronda_ajuste`: rondas de corrección por tarea (`numero`, `causa`: `revision_marca`, `inconsistencia_brief`, `cambio_alcance`, `paquete` consolidado y marcas de tiempo).
 - `evento_tarea`: bitácora de auditoría y trazabilidad de cambios y acciones sobre cada tarea (`tipo` y `detalle` en JSONB).
 - `notificacion`: avisos dirigidos a usuarios vinculados o no a una tarea (`titulo`, `mensaje`, `leida`).
+- `area`: catálogo de áreas con `prefijo` de 2 o 3 letras que forma el código de las tareas (`MK-101`) y estado `activo`.
+- `token_revocado`: hash de los tokens cerrados con `/auth/logout`, para que la sesión siga cerrada aunque el servidor se reinicie.
+- `schema_migracion`: migraciones ya aplicadas.
+
+Nada se borra físicamente desde la API: usuarios, áreas y tipos de entregable se desactivan (`activo`), las tareas se cancelan y los archivos se marcan con `eliminado_at`.
 
 Valores ENUM definidos en la base de datos:
 
@@ -92,15 +99,29 @@ Reglas operativas relevantes en la base y el backend:
 
 ## Endpoints (API REST bajo `/api/v1`)
 
-La API expone 39 endpoints agrupados por módulo bajo el prefijo `/api/v1` (además de `GET /health` para verificación de servicio y base de datos):
+La API expone 54 endpoints bajo el prefijo `/api/v1` (además de `GET /health`). Todos exigen `Authorization: Bearer <token>` salvo el inicio de sesión. Roles: `ADM` Administrador Allianz, `AGE` Agencia, `REV` Jefe de área (revisor), `SOL` Solicitante.
 
-- Autenticación y sesión (`/auth`): inicio de sesión con emisión de JWT, consulta del usuario autenticado (`/auth/me`) y cierre de sesión con revocación de token (`/auth/logout`).
-- Usuarios (`/usuarios`): consulta y gestión administrativa de usuarios y roles.
-- Catálogos y proyectos (`/tipos-entregable`, `/proyectos`): consulta y administración de tipos de entregable y proyectos.
-- Tareas (`/tareas`): listado, detalle, creación, actualización de prioridad, aceptación, rechazo, reenvío, transiciones de estado, control de SLA (pausar/reanudar), cancelación, comentarios e historial de eventos.
-- Archivos (`/tareas/:id/archivos`, `/archivos/:id/url`, `/archivos/:id`): registro de archivos con versionado y URL prefirmada, obtención de URL de descarga sujeta a rol/estado y eliminación previa a revisión/cierre.
-- Revisiones y ajustes (`/tareas/:id/asignar-revisores`, `/tareas/:id/revisiones`, `/tareas/:id/revision`, `/tareas/:id/ajustes`, `/tareas/:id/aprobar`, `/tareas/:id/cerrar-incumplimiento`): asignación de revisores y notificaciones, consulta filtrada por rol, registro de decisión/nota, apertura de rondas de ajuste (pasando la tarea a `correccion`), aprobación final o cierre por incumplimiento.
-- Indicadores y notificaciones (`/indicadores/volumen`, `/indicadores/tiempos`, `/indicadores/rondas`, `/notificaciones`, `/notificaciones/:id/leer`): métricas agregadas y gestión de notificaciones por usuario.
+| Módulo | Endpoints |
+|---|---|
+| Sesión (3) | `POST /auth/login` · `GET /auth/me` · `POST /auth/logout` |
+| Usuarios, ADM (4) | `GET /usuarios?rol&activo&area_id` · `POST /usuarios` · `PATCH /usuarios/:id` · `PATCH /usuarios/:id/estado` |
+| Áreas (4) | `GET /areas` (`?todas=true` para ADM) · `POST /areas` · `PATCH /areas/:id` · `PATCH /areas/:id/estado` |
+| Tipos de entregable (4) | `GET /tipos-entregable` (`?activos=true`) · `POST /tipos-entregable` · `PATCH /tipos-entregable/:id` · `PATCH /tipos-entregable/:id/estado` |
+| Proyectos (4) | `GET /proyectos` · `GET /proyectos/:id` · `POST /proyectos` · `PATCH /proyectos/:id` |
+| Tareas (11) | `GET /tareas?estado&prioridad&responsable_id&area_id&anio&q&cursor` · `POST /tareas` · `GET /tareas/:id` · `PATCH /tareas/:id/prioridad` · `POST /tareas/:id/aceptar` · `POST /tareas/:id/rechazar` · `POST /tareas/:id/reenviar` · `POST /tareas/:id/estado` · `POST /tareas/:id/sla/pausar` · `POST /tareas/:id/sla/reanudar` · `POST /tareas/:id/cancelar` |
+| Chat, notas e historial (5) | `GET /tareas/:id/comentarios` · `POST /tareas/:id/comentarios` · `GET /tareas/:id/notas-internas` · `POST /tareas/:id/notas-internas` · `GET /tareas/:id/historial` |
+| Archivos (4) | `POST /tareas/:id/archivos` · `GET /tareas/:id/archivos` · `GET /archivos/:id/url` · `DELETE /archivos/:id` |
+| Revisión y cierre (9) | `POST /tareas/:id/asignar-revisores` · `GET /tareas/:id/revisiones` · `PUT /tareas/:id/revision` · `GET /tareas/:id/ajustes/borrador` · `PUT /tareas/:id/ajustes/borrador` · `DELETE /tareas/:id/ajustes/borrador` · `POST /tareas/:id/ajustes` · `POST /tareas/:id/aprobar` · `POST /tareas/:id/cerrar-incumplimiento` |
+| Indicadores (3) | `GET /indicadores/volumen` · `GET /indicadores/tiempos` · `GET /indicadores/rondas` |
+| Notificaciones (3) | `GET /notificaciones` · `PATCH /notificaciones/:id/leer` · `PATCH /notificaciones/leer-todas` |
+
+Reglas que aplica el servidor:
+
+- El código de la tarea (`MK-101`) lo asigna el servidor con el prefijo del área y un consecutivo propio de esa área. Si `POST /tareas` no envía `area_id`, se usa el área del solicitante.
+- El solicitante ve las tareas de su área. La agencia ve las tareas asignadas a ella, con los nombres internos de Allianz enmascarados, y no recibe notas internas, revisiones ni el borrador de ajustes.
+- Subir un archivo tiene dos pasos: `POST /tareas/:id/archivos` registra la versión y devuelve `upload_url`; el cliente envía el contenido con `PUT` a esa URL antes de 15 minutos. `GET /archivos/:id/url` devuelve el enlace temporal de descarga.
+- El prefijo de un área y el nombre de un tipo de entregable no se pueden cambiar cuando ya tienen tareas. Nadie puede cambiar su propio rol ni desactivar su propia cuenta.
+- Los errores de validación responden `400` con `errores` por campo, por ejemplo `{ ok: false, error: "Revisa los campos marcados", errores: { prefijo: "…" } }`.
 
 ## Estructura del repositorio
 

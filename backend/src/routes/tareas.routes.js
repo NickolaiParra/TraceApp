@@ -9,20 +9,36 @@ const {
 const router = express.Router();
 router.use(verificarToken);
 
-// Helper para formatear DTO respetando RNF-01
-const mapearTareaDTO = (row, rolActual) => ({
-  ...row,
-  solicitante_nombre: enmascararNombre(row.solicitante_nombre, row.solicitante_rol, rolActual),
-  responsable_nombre: enmascararNombre(row.responsable_nombre, row.responsable_rol, rolActual)
-});
+// Helper para formatear DTO respetando RNF-01. El borrador de ajustes solo lo ve Allianz (ADM).
+const mapearTareaDTO = (row, rolActual) => {
+  const { borrador_ajustes, borrador_guardado_at, ...resto } = row;
+  return {
+    ...resto,
+    ...(rolActual === 'ADM' ? { borrador_ajustes, borrador_guardado_at } : {}),
+    solicitante_nombre: enmascararNombre(row.solicitante_nombre, row.solicitante_rol, rolActual),
+    responsable_nombre: enmascararNombre(row.responsable_nombre, row.responsable_rol, rolActual)
+  };
+};
+
+// Tipos de evento que no ven la agencia ni el solicitante
+const EVENTOS_PRIVADOS = ['NOTA_INTERNA', 'REVISORES_ASIGNADOS'];
+
+const tareaExiste = async (id) => {
+  const { rows } = await db.query('SELECT id, nombre, responsable_id FROM tarea WHERE id = $1', [id]);
+  return rows[0] || null;
+};
 
 // 13. GET /api/v1/tareas (Todos - filtrado + paginación por cursor)
 router.get('/', async (req, res) => {
   try {
-    const { estado, prioridad, responsable_id, anio, q, cursor, limit = 20 } = req.query;
+    const { estado, prioridad, responsable_id, area_id, anio, q, cursor, limit = 20 } = req.query;
     const filtros = [];
     const valores = [];
 
+    if (area_id) {
+      valores.push(area_id);
+      filtros.push(`t.area_id = $${valores.length}`);
+    }
     if (estado) {
       valores.push(estado);
       filtros.push(`t.estado = $${valores.length}`);
@@ -41,17 +57,19 @@ router.get('/', async (req, res) => {
     }
     if (q) {
       valores.push(`%${q}%`);
-      filtros.push(`t.nombre ILIKE $${valores.length}`);
+      filtros.push(`(t.nombre ILIKE $${valores.length} OR t.codigo ILIKE $${valores.length})`);
     }
     if (cursor) {
       valores.push(cursor);
       filtros.push(`t.fecha_ingreso < $${valores.length}`);
     }
 
-    // Filtrado automático por rol
+    // Filtrado automático por rol: el solicitante ve las tareas de su área (y las que pidió)
     if (req.user.rol === 'SOL') {
       valores.push(req.user.id);
-      filtros.push(`t.solicitante_id = $${valores.length}`);
+      const idx = valores.length;
+      valores.push(req.user.area_id);
+      filtros.push(`(t.solicitante_id = $${idx} OR t.area_id = $${valores.length})`);
     } else if (req.user.rol === 'AGE') {
       valores.push(req.user.id);
       filtros.push(`t.responsable_id = $${valores.length}`);
@@ -65,11 +83,13 @@ router.get('/', async (req, res) => {
       `SELECT t.*,
               te.nombre AS tipo_nombre,
               p.nombre  AS proyecto_nombre,
+              ar.nombre AS area_nombre, ar.prefijo AS area_prefijo,
               us.nombre AS solicitante_nombre, us.rol AS solicitante_rol,
               ur.nombre AS responsable_nombre, ur.rol AS responsable_rol
        FROM tarea t
        JOIN tipo_entregable te ON te.id = t.tipo_id
        LEFT JOIN proyecto p    ON p.id = t.proyecto_id
+       LEFT JOIN area ar       ON ar.id = t.area_id
        JOIN usuario us         ON us.id = t.solicitante_id
        JOIN usuario ur         ON ur.id = t.responsable_id
        ${where}
@@ -109,34 +129,68 @@ router.post('/', permitirRoles('ADM'), async (req, res) => {
     }
 
     const tipoRes = await db.query(
-      'SELECT ans_entrega_h, ans_ajuste_h, max_rondas FROM tipo_entregable WHERE id = $1',
+      'SELECT ans_entrega_h, ans_ajuste_h, max_rondas, activo FROM tipo_entregable WHERE id = $1',
       [tipo_id]
     );
     if (tipoRes.rows.length === 0) {
       return res.status(404).json({ ok: false, error: 'tipo_id no existe' });
     }
+    if (!tipoRes.rows[0].activo) {
+      return res.status(409).json({ ok: false, error: 'El tipo de entregable está desactivado' });
+    }
+    const { activo: _activo, ...ansSnapshot } = tipoRes.rows[0];
 
-    const { rows } = await db.query(
-      `INSERT INTO tarea (
-         nombre, tipo_id, proyecto_id, solicitante_id, responsable_id,
-         prioridad, estado, brief, ans_snapshot, sla_pausado,
-         segundos_pausados, fecha_ingreso, fecha_estimada
-       )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, 0, NOW(), $10)
-       RETURNING *`,
-      [
-        nombre, tipo_id, proyecto_id, solicitante_id, responsable_id,
-        prioridad, estado, JSON.stringify(brief), JSON.stringify(tipoRes.rows[0]), fecha_estimada
-      ]
+    // El área define el prefijo del código (MK-101). Si no llega, se toma la del solicitante.
+    const areaRes = await db.query(
+      `SELECT a.id, a.prefijo, a.activo FROM area a
+       WHERE a.id = COALESCE($1::uuid, (SELECT area_id FROM usuario WHERE id = $2))`,
+      [req.body.area_id ?? null, solicitante_id]
     );
+    if (areaRes.rows.length === 0) {
+      return res.status(400).json({
+        ok: false,
+        error: 'area_id es obligatorio (o el solicitante debe tener un área asignada)'
+      });
+    }
+    if (!areaRes.rows[0].activo) {
+      return res.status(409).json({ ok: false, error: 'El área está desactivada' });
+    }
+    const area = areaRes.rows[0];
 
-    await db.query(
-      `INSERT INTO evento_tarea (tarea_id, actor_id, tipo, detalle)
-       VALUES ($1, $2, 'TAREA_CREADA', $3)`,
-      [rows[0].id, req.user.id, JSON.stringify({ prioridad, estado })]
-    );
+    const tarea = await db.transaccion(async (client) => {
+      // Bloqueo por área para que dos tareas simultáneas no reciban el mismo consecutivo
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`codigo-tarea-${area.id}`]);
+      const consecutivo = await client.query(
+        `SELECT COALESCE(MAX(split_part(codigo, '-', 2)::int), 100) + 1 AS siguiente
+         FROM tarea WHERE area_id = $1 AND codigo ~ '^[A-Z]{2,3}-[0-9]+$'`,
+        [area.id]
+      );
+      const codigo = `${area.prefijo}-${consecutivo.rows[0].siguiente}`;
 
-    res.status(201).json({ ok: true, data: rows[0] });
+      const { rows } = await client.query(
+        `INSERT INTO tarea (
+           nombre, tipo_id, proyecto_id, solicitante_id, responsable_id,
+           prioridad, estado, brief, ans_snapshot, sla_pausado,
+           segundos_pausados, fecha_ingreso, fecha_estimada, area_id, codigo
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, 0, NOW(), $10, $11, $12)
+         RETURNING *`,
+        [
+          nombre, tipo_id, proyecto_id, solicitante_id, responsable_id,
+          prioridad, estado, JSON.stringify(brief), JSON.stringify(ansSnapshot), fecha_estimada,
+          area.id, codigo
+        ]
+      );
+
+      await client.query(
+        `INSERT INTO evento_tarea (tarea_id, actor_id, tipo, detalle)
+         VALUES ($1, $2, 'TAREA_CREADA', $3)`,
+        [rows[0].id, req.user.id, JSON.stringify({ prioridad, estado, codigo })]
+      );
+      return rows[0];
+    });
+
+    res.status(201).json({ ok: true, data: tarea });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }
@@ -149,11 +203,13 @@ router.get('/:id', async (req, res) => {
       `SELECT t.*,
               te.nombre AS tipo_nombre,
               p.nombre  AS proyecto_nombre,
+              ar.nombre AS area_nombre, ar.prefijo AS area_prefijo,
               us.nombre AS solicitante_nombre, us.rol AS solicitante_rol,
               ur.nombre AS responsable_nombre, ur.rol AS responsable_rol
        FROM tarea t
        JOIN tipo_entregable te ON te.id = t.tipo_id
        LEFT JOIN proyecto p    ON p.id = t.proyecto_id
+       LEFT JOIN area ar       ON ar.id = t.area_id
        JOIN usuario us         ON us.id = t.solicitante_id
        JOIN usuario ur         ON ur.id = t.responsable_id
        WHERE t.id = $1`,
@@ -165,7 +221,10 @@ router.get('/:id', async (req, res) => {
     }
 
     const [archivosRes, rondasRes] = await Promise.all([
-      db.query('SELECT * FROM archivo WHERE tarea_id = $1 ORDER BY created_at DESC', [req.params.id]),
+      db.query(
+        'SELECT * FROM archivo WHERE tarea_id = $1 AND eliminado_at IS NULL ORDER BY created_at DESC',
+        [req.params.id]
+      ),
       db.query('SELECT * FROM ronda_ajuste WHERE tarea_id = $1 ORDER BY numero ASC', [req.params.id])
     ]);
 
@@ -444,6 +503,11 @@ router.post('/:id/comentarios', permitirRoles('ADM', 'AGE', 'SOL'), async (req, 
       return res.status(400).json({ ok: false, error: 'El campo mensaje es obligatorio' });
     }
 
+    const tarea = await tareaExiste(req.params.id);
+    if (!tarea) {
+      return res.status(404).json({ ok: false, error: 'Tarea no encontrada' });
+    }
+
     const { rows } = await db.query(
       `INSERT INTO evento_tarea (tarea_id, actor_id, tipo, detalle)
        VALUES ($1, $2, 'COMENTARIO', $3)
@@ -451,7 +515,94 @@ router.post('/:id/comentarios', permitirRoles('ADM', 'AGE', 'SOL'), async (req, 
       [req.params.id, req.user.id, JSON.stringify({ mensaje, adjuntos })]
     );
 
+    // Aviso a la contraparte: si escribe la agencia, a los administradores; si escribe Allianz, al responsable
+    const extracto = mensaje.length > 90 ? `${mensaje.slice(0, 90)}…` : mensaje;
+    const titulo = `Comentario nuevo · ${tarea.nombre}`;
+    if (req.user.rol === 'AGE') {
+      await db.query(
+        `INSERT INTO notificacion (usuario_id, tarea_id, titulo, mensaje)
+         SELECT id, $1, $2, $3 FROM usuario WHERE rol = 'ADM' AND activo`,
+        [req.params.id, titulo, `${req.user.nombre}: «${extracto}»`]
+      );
+    } else if (tarea.responsable_id !== req.user.id) {
+      await db.query(
+        'INSERT INTO notificacion (usuario_id, tarea_id, titulo, mensaje) VALUES ($1, $2, $3, $4)',
+        [tarea.responsable_id, req.params.id, titulo, `Allianz: «${extracto}»`]
+      );
+    }
+
     res.status(201).json({ ok: true, data: rows[0] });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// 47. GET /api/v1/tareas/:id/comentarios (ADM, AGE) · chat de la tarea en orden cronológico
+router.get('/:id/comentarios', permitirRoles('ADM', 'AGE'), async (req, res) => {
+  try {
+    if (!(await tareaExiste(req.params.id))) {
+      return res.status(404).json({ ok: false, error: 'Tarea no encontrada' });
+    }
+
+    const { rows } = await db.query(
+      `SELECT e.id, e.actor_id, e.detalle->>'mensaje' AS mensaje, e.detalle->'adjuntos' AS adjuntos,
+              e.created_at, u.nombre AS actor_nombre, u.rol AS actor_rol
+       FROM evento_tarea e
+       JOIN usuario u ON u.id = e.actor_id
+       WHERE e.tarea_id = $1 AND e.tipo = 'COMENTARIO'
+       ORDER BY e.created_at ASC, e.id ASC`,
+      [req.params.id]
+    );
+
+    const data = rows.map((c) => ({
+      ...c,
+      actor_nombre: enmascararNombre(c.actor_nombre, c.actor_rol, req.user.rol)
+    }));
+    res.json({ ok: true, data });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// 48. GET /api/v1/tareas/:id/notas-internas (ADM) · notas entre administradores de Allianz
+router.get('/:id/notas-internas', permitirRoles('ADM'), async (req, res) => {
+  try {
+    if (!(await tareaExiste(req.params.id))) {
+      return res.status(404).json({ ok: false, error: 'Tarea no encontrada' });
+    }
+
+    const { rows } = await db.query(
+      `SELECT e.id, e.actor_id, e.detalle->>'texto' AS texto, e.created_at, u.nombre AS actor_nombre
+       FROM evento_tarea e
+       JOIN usuario u ON u.id = e.actor_id
+       WHERE e.tarea_id = $1 AND e.tipo = 'NOTA_INTERNA'
+       ORDER BY e.created_at ASC, e.id ASC`,
+      [req.params.id]
+    );
+    res.json({ ok: true, data: rows });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// 49. POST /api/v1/tareas/:id/notas-internas (ADM) · no las ven la agencia, el revisor ni el solicitante
+router.post('/:id/notas-internas', permitirRoles('ADM'), async (req, res) => {
+  try {
+    const texto = String(req.body.texto ?? '').trim();
+    if (!texto) {
+      return res.status(400).json({ ok: false, error: 'El texto de la nota es obligatorio' });
+    }
+    if (!(await tareaExiste(req.params.id))) {
+      return res.status(404).json({ ok: false, error: 'Tarea no encontrada' });
+    }
+
+    const { rows } = await db.query(
+      `INSERT INTO evento_tarea (tarea_id, actor_id, tipo, detalle)
+       VALUES ($1, $2, 'NOTA_INTERNA', $3)
+       RETURNING id, actor_id, detalle->>'texto' AS texto, created_at`,
+      [req.params.id, req.user.id, JSON.stringify({ texto })]
+    );
+    res.status(201).json({ ok: true, data: { ...rows[0], actor_nombre: req.user.nombre } });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }
@@ -483,7 +634,10 @@ router.get('/:id/historial', permitirRoles('ADM', 'AGE'), async (req, res) => {
       )
     ]);
 
-    const eventos = eventosRes.rows.map((e) => ({
+    const visibles = req.user.rol === 'ADM'
+      ? eventosRes.rows
+      : eventosRes.rows.filter((e) => !EVENTOS_PRIVADOS.includes(e.tipo));
+    const eventos = visibles.map((e) => ({
       ...e,
       actor_nombre: enmascararNombre(e.actor_nombre, e.actor_rol, req.user.rol)
     }));
