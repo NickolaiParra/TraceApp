@@ -53,13 +53,13 @@ Una tarea también puede terminar como `rechazada` (la agencia la devuelve antes
 | Backend | Node.js con Express (API REST bajo `/api/v1`, 55 endpoints) |
 | Base de datos | PostgreSQL alojada en Neon, con claves UUID, tipos ENUM propios y bitácora de eventos |
 | Archivos | URLs prefirmadas: disco local en desarrollo o cualquier servicio compatible con S3 (MinIO, R2, AWS S3) |
-| Despliegue | Docker Compose, Nginx como proxy inverso y TLS con Let's Encrypt |
+| Despliegue | Railway: API y frontend como dos servicios, volumen para archivos y TLS automático (ver [Despliegue en Railway](#despliegue-en-railway-paso-a-paso)) |
 
 El control de acceso por rol (RBAC) se aplica en el backend mediante JWT con revocación al cerrar sesión. Las respuestas se filtran según quién consulta, de modo que la agencia no recibe datos personales del equipo de Allianz ni las notas privadas de los revisores (Ley 1581 de 2012, ISO/IEC 27001:2022).
 
 El backend corre localmente en `http://localhost:4000` (`npm run dev` dentro de `backend/`) y se conecta directamente a la base de datos compartida en Neon. Solo se distribuye por canal interno el archivo `.env` con las credenciales y parámetros de conexión requeridos. Las variables disponibles están en `backend/.env.example`.
 
-Al arrancar, el backend aplica las migraciones pendientes de `backend/src/db/migraciones` (también con `npm run migrar`). Cada migración se registra en la tabla `schema_migracion` y se aplica una sola vez. Las migraciones solo agregan tablas y columnas; no borran datos de la base compartida.
+Al arrancar, el backend aplica las migraciones pendientes de `backend/src/db/migraciones` (también con `npm run migrar`). Cada migración se registra en la tabla `schema_migracion` y se aplica una sola vez. Las migraciones solo agregan tablas y columnas; no borran datos de la base compartida. En una base vacía, la migración `000_esquema_base` crea primero el esquema completo.
 
 ## Base de datos (Neon / PostgreSQL)
 
@@ -125,18 +125,84 @@ Reglas que aplica el servidor:
 - El historial lo consultan todos los roles: la agencia no ve notas internas ni envíos a revisores, y el solicitante tampoco ve el chat.
 - Los errores de validación responden `400` con `errores` por campo, por ejemplo `{ ok: false, error: "Revisa los campos marcados", errores: { prefijo: "…" } }`.
 
-## Despliegue en Railway
+## Despliegue en Railway (paso a paso)
 
-El proyecto se despliega como dos servicios del mismo repositorio (configurados en el panel de Railway; Railpack detecta Node y usa los scripts de cada `package.json`):
+TraceApp se despliega como dos servicios del mismo repositorio: la API (`backend/`) y el frontend (`frontend/`). Se necesita una base PostgreSQL propia. En una base vacía, la API crea todas las tablas al arrancar por primera vez, así que no hay que correr scripts SQL a mano.
 
-| Servicio | Root Directory | Qué corre |
-|---|---|---|
-| API | `/backend` | `npm start` (aplica las migraciones y arranca Express) · health check en `/api/v1/health` |
-| Frontend | `/frontend` | `npm run build` y luego `npm start`, que sirve `dist/` con `serve` (con redirección de rutas de la SPA) |
+**Requisitos:** una cuenta de [Railway](https://railway.com) con plan Hobby o superior, una copia del repositorio en GitHub de la organización y una base PostgreSQL 14 o superior. La base puede ser de Neon o de Railway (paso 1).
 
-Variables de la API: `DATABASE_URL` (Neon), `JWT_SECRET`, `CORS_ORIGIN` (URL pública del frontend) y `STORAGE_DIR=/data/uploads` con un volumen montado en `/data` para que los archivos no se pierdan al redesplegar. `PUBLIC_API_URL` se toma sola del dominio del servicio. Como alternativa al volumen, `STORAGE_DRIVER=s3` con Cloudflare R2 o S3 (ver `backend/.env.example`).
+### 1. Base de datos
 
-Variables del frontend: `VITE_API_URL=https://<dominio-de-la-api>/api/v1` y `VITE_DATOS_DEMO=false`. Se leen al compilar, así que un cambio requiere redesplegar el frontend.
+Usa una de estas dos opciones:
+
+- **PostgreSQL de Railway.** En el proyecto, ve a **+ Add → Database → PostgreSQL**. En la API (paso 2) usa la variable `DATABASE_URL=${{Postgres.DATABASE_URL}}` y agrega `PGSSL=false`, porque la conexión interna de Railway no usa SSL.
+- **Neon.** Crea un proyecto en [Neon](https://neon.tech) y copia la *connection string*, que termina en `?sslmode=require`. Esa es la `DATABASE_URL`.
+
+### 2. Servicio de la API
+
+1. **+ Add → GitHub Repository** y elige el repositorio. Railway crea un servicio; puedes renombrarlo como `api`.
+2. En **Settings → Source**, en **Root Directory**, escribe `/backend`.
+3. En **Settings → Deploy**, en **Healthcheck Path**, escribe `/api/v1/health`.
+4. En **Settings → Networking**, dale a **Generate Domain** con el puerto `8080`. Anota el dominio, por ejemplo `api-production.up.railway.app`.
+5. Haz clic derecho sobre el servicio, elige **Attach volume** y móntalo en `/data`. Ahí se guardan los archivos (briefs y entregas) para que no se pierdan al redesplegar.
+6. En **Variables**, agrega:
+
+| Variable | Valor |
+|---|---|
+| `DATABASE_URL` | La cadena de conexión del paso 1 |
+| `PGSSL` | `false`, solo con la PostgreSQL de Railway |
+| `JWT_SECRET` | Una clave aleatoria larga (40 caracteres o más) que no se comparte con nadie |
+| `PORT` | `8080` |
+| `STORAGE_DIR` | `/data/uploads` |
+| `ADMIN_NOMBRE` | El nombre del primer administrador |
+| `ADMIN_EMAIL` | El correo del primer administrador |
+| `ADMIN_PASSWORD` | Su contraseña inicial (8 caracteres o más) |
+
+Las variables `ADMIN_*` solo se usan si la base todavía no tiene ningún administrador. En una base que ya está en uso no cambian nada.
+
+### 3. Servicio del frontend
+
+1. **+ Add → GitHub Repository** con el mismo repositorio. Renombra el servicio, por ejemplo como `web`.
+2. En **Settings → Source**, en **Root Directory**, escribe `/frontend`.
+3. En **Settings → Networking**, dale a **Generate Domain** con el puerto `8080`. Anota el dominio.
+4. En **Variables**, agrega:
+
+| Variable | Valor |
+|---|---|
+| `VITE_API_URL` | `https://<dominio-de-la-API>/api/v1` |
+| `VITE_DATOS_DEMO` | `false` |
+| `PORT` | `8080` |
+
+Las variables `VITE_*` se leen al compilar. Si cambian, hay que redesplegar el frontend.
+
+### 4. Conectar los dos servicios
+
+En las variables de la API agrega `CORS_ORIGIN` con la URL del frontend, por ejemplo `https://web-production.up.railway.app`. Así la API solo acepta peticiones de ese origen. Después dale a **Deploy** en la barra de cambios pendientes.
+
+### 5. Primer ingreso
+
+1. Abre `https://<dominio-de-la-API>/api/v1/health`. Debe responder `"ok": true`.
+2. Abre la URL del frontend e ingresa con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+3. Borra la variable `ADMIN_PASSWORD` de la API. La cuenta ya quedó creada.
+4. En **Usuarios**, crea las áreas (con su prefijo de 2 o 3 letras), los tipos de entregable y las cuentas de la agencia, los jefes de área y los solicitantes.
+
+### Actualizaciones
+
+Cada push a `main` redespliega los dos servicios. Las migraciones nuevas de `backend/src/db/migraciones` se aplican solas al arrancar la API y nunca borran datos.
+
+### Almacenamiento en S3 o R2 (opcional)
+
+En lugar del volumen, los archivos pueden ir a un servicio compatible con S3, como Cloudflare R2, AWS S3 o MinIO. Para eso:
+
+- En la API, configura `STORAGE_DRIVER=s3`, `STORAGE_BUCKET`, `STORAGE_ENDPOINT`, `STORAGE_REGION`, `STORAGE_ACCESS_KEY` y `STORAGE_SECRET_KEY` (ver `backend/.env.example`).
+- Configura el CORS del bucket para que acepte `PUT` y `GET` desde la URL del frontend.
+
+### Sin Railway
+
+En cualquier servidor con Node.js 20 o superior:
+
+- **API:** dentro de `backend/`, corre `npm ci` y luego `npm start`, con las mismas variables del paso 2. Para crear el primer administrador sin arrancar el servidor, usa `npm run crear-admin`.
+- **Frontend:** dentro de `frontend/`, corre `npm ci` y `VITE_API_URL=https://<api>/api/v1 npm run build`. Luego sirve la carpeta `dist/` con `npm start` o con cualquier servidor web que redirija las rutas desconocidas a `index.html`.
 
 ## Estructura del repositorio
 
