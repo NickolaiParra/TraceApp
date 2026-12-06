@@ -170,5 +170,5 @@ export const detalles = {
 // Revisiones de ejemplo de las tareas que no tienen detalle propio.
 export const revisionesDemo = {
   'MK-204': [{ jefe: 6, version: 2, ronda: 2, enviadaEn: '2026-11-05T10:00', enviadaPor: 1, indicaciones: 'Revisar el mensaje principal y el uso del logo.', estado: 'pendiente' }],
-  'MK-206': [{ jefe: 6, version: 1, ronda: 1, enviadaEn: '2026-11-03T09:00', enviadaPor: 12, indicaciones: '', estado: 'visto_bueno', respondidaEn: '2026-11-03T11:00' }],
+  'MK-206': [{ jefe: 6, version: 1, ronda: 1, enviadaEn: '2026-10-31T21:15', enviadaPor: 12, indicaciones: '', estado: 'visto_bueno', respondidaEn: '2026-10-31T22:30' }],
 }

@@ -29,29 +29,36 @@ function Grafo({ eventos, ALTO }) {
   )
 }
 
-// V-06 / V-14 · Seguimiento: línea de tiempo, rondas de ajuste y estado de la revisión.
-export default function Seguimiento({ tarea, estadoRevision, mostrarCausas = true }) {
+// Tarjeta «Línea de tiempo» con el grafo de eventos.
+export function LineaTiempo({ eventos, titulo = 'Línea de tiempo', subtitulo = 'Del evento más antiguo al más reciente · Todas las horas son locales', className = '' }) {
   const ALTO = useEsMovil() ? 66 : 50 // alto de cada fila de la línea de tiempo
   return (
+    <section className={`tarjeta ${className}`} aria-labelledby="linea-tiempo">
+      <h2 id="linea-tiempo" className="tarjeta__titulo">{titulo}</h2>
+      <p className="texto-pequeno">{subtitulo}</p>
+      <div className="linea-tiempo">
+        <Grafo eventos={eventos} ALTO={ALTO} />
+        <ol className="linea-tiempo__lista">
+          {eventos.map((e, i) => (
+            <li key={i} style={{ height: ALTO }}>
+              <span className="linea-tiempo__fecha">{fechaCorta(e.fecha)}</span>
+              <div>
+                <p className="linea-tiempo__titulo">{e.titulo}</p>
+                <p className="linea-tiempo__detalle">{e.detalle}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+// V-06 / V-14 · Seguimiento: línea de tiempo, rondas de ajuste y estado de la revisión.
+export default function Seguimiento({ tarea, estadoRevision, mostrarCausas = true }) {
+  return (
     <div className="detalle-columnas">
-      <section className="tarjeta detalle-columnas__principal" aria-labelledby="linea-tiempo">
-        <h2 id="linea-tiempo" className="tarjeta__titulo">Línea de tiempo</h2>
-        <p className="texto-pequeno">Del evento más antiguo al más reciente · Todas las horas son locales</p>
-        <div className="linea-tiempo">
-          <Grafo eventos={tarea.eventos} ALTO={ALTO} />
-          <ol className="linea-tiempo__lista">
-            {tarea.eventos.map((e, i) => (
-              <li key={i} style={{ height: ALTO }}>
-                <span className="linea-tiempo__fecha">{fechaCorta(e.fecha)}</span>
-                <div>
-                  <p className="linea-tiempo__titulo">{e.titulo}</p>
-                  <p className="linea-tiempo__detalle">{e.detalle}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <LineaTiempo eventos={tarea.eventos} className="detalle-columnas__principal" />
       <aside className="detalle-columnas__lateral">
         <section className="tarjeta" aria-labelledby="rondas">
           <h2 id="rondas" className="tarjeta__titulo">Historial de rondas de ajuste{mostrarCausas && ' y causas'}</h2>

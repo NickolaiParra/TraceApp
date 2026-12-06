@@ -1,0 +1,12 @@
+/* V-20 y V-21 · Solicitante */
+.descarga { font-weight: 700; color: var(--texto-sec); }
+.descarga--disponible { color: var(--exito); }
+.archivos-solicitud { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.archivo--aprobado { border-color: var(--exito); background: var(--exito-fondo); }
+.etiqueta--bloqueado { background: var(--gris-fondo); color: var(--texto-sec); }
+.alerta--exito { background: var(--exito-fondo); color: var(--exito); }
+.comentarios-ronda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.comentarios-ronda li { border-bottom: 1px solid var(--borde); padding-bottom: 10px; }
+.comentarios-ronda li:last-child { border-bottom: none; padding-bottom: 0; }
+.comentarios-ronda__titulo { font-size: var(--t-pequeno); font-weight: 700; color: var(--azul); margin-bottom: 2px; }
+.comentarios-ronda__titulo--cierre { color: var(--exito); }
