@@ -126,44 +126,64 @@ export function DocumentosChat({ tarea, nombreDe }) {
   )
 }
 
-// Notas privadas del Jefe de área (solo Allianz).
-export function NotasPrivadas({ tarea, nombreDe, cargoDe, alAgregar }) {
+function ListaNotas({ notas, nombreDe, cargoDe }) {
+  return (
+    <div className="notas">
+      {porRonda(notas).map((g) => (
+        <section key={g.items[0].i} className="notas__ronda" aria-label={tituloRonda({ ronda: g.ronda })}>
+          <h3 className="notas__titulo">{tituloRonda({ ronda: g.ronda })}</h3>
+          <ul>
+            {g.items.map((n) => (
+              <li key={n.i} className="nota">
+                <Avatar nombre={nombreDe(n.autor)} />
+                <div>
+                  <p className="burbuja__autor"><strong>{nombreDe(n.autor)}</strong><span className="texto-pequeno">{cargoDe(n.autor)}</span><time dateTime={n.fecha}>{fechaCorta(n.fecha)}</time></p>
+                  <p className="notas__texto">{n.texto}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+// Notas privadas que envía el Jefe de área al responder la revisión. Solo lectura.
+export function NotasJefe({ tarea, nombreDe, cargoDe }) {
+  return (
+    <section className="tarjeta panel-notas panel-notas--jefe" aria-labelledby="notas-jefe">
+      <h2 id="notas-jefe" className="tarjeta__titulo">Notas privadas del Jefe de área</h2>
+      <p className="etiqueta-privada">Las escribe el Jefe de área al revisar · Solo Allianz · No visible para la agencia</p>
+      {tarea.notas.length
+        ? <ListaNotas notas={tarea.notas} nombreDe={nombreDe} cargoDe={cargoDe} />
+        : <p className="texto-sec">Sin notas. Cuando envíes la tarea al Jefe de área, sus notas llegarán aquí.</p>}
+    </section>
+  )
+}
+
+// Notas internas entre administradores de Allianz.
+export function NotasInternas({ tarea, nombreDe, cargoDe, alAgregar }) {
   const [texto, setTexto] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const notas = tarea.notasInternas ?? []
   const guardar = async () => {
     setGuardando(true)
     await alAgregar(texto)
     setTexto(''); setGuardando(false)
   }
   return (
-    <section className="tarjeta" aria-labelledby="notas">
-      <h2 id="notas" className="tarjeta__titulo">Notas privadas del Jefe de área</h2>
-      <p className="etiqueta-privada">Solo Allianz · No visible para la agencia</p>
-      {tarea.notas.length ? (
-        <div className="notas">
-          {porRonda(tarea.notas).map((g) => (
-            <section key={g.items[0].i} className="notas__ronda" aria-label={tituloRonda({ ronda: g.ronda })}>
-              <h3 className="notas__titulo">{tituloRonda({ ronda: g.ronda })}</h3>
-              <ul>
-                {g.items.map((n) => (
-                  <li key={n.i} className="nota">
-                    <Avatar nombre={nombreDe(n.autor)} />
-                    <div>
-                      <p className="burbuja__autor"><strong>{nombreDe(n.autor)}</strong><span className="texto-pequeno">{cargoDe(n.autor)}</span><time dateTime={n.fecha}>{fechaCorta(n.fecha)}</time></p>
-                      <p className="notas__texto">{n.texto}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      ) : <p className="texto-sec">Sin notas. Cuando envíes la tarea al Jefe de área, sus notas llegarán aquí.</p>}
+    <section className="tarjeta panel-notas panel-notas--internas" aria-labelledby="notas-internas">
+      <h2 id="notas-internas" className="tarjeta__titulo">Notas internas de Allianz</h2>
+      <p className="etiqueta-privada etiqueta-privada--internas">Entre administradores de Allianz · No las ven la agencia ni el Jefe de área</p>
+      {notas.length
+        ? <ListaNotas notas={notas} nombreDe={nombreDe} cargoDe={cargoDe} />
+        : <p className="texto-sec">Sin notas internas.</p>}
       <div className="campo">
-        <label className="campo__etiqueta" htmlFor="nueva-nota">Nueva nota privada</label>
-        <textarea id="nueva-nota" className="campo__input campo__input--area" rows={2} placeholder="Escribe una nota solo para Allianz" value={texto} onChange={(e) => setTexto(e.target.value)} />
+        <label className="campo__etiqueta" htmlFor="nueva-nota">Nueva nota interna</label>
+        <textarea id="nueva-nota" className="campo__input campo__input--area" rows={2} placeholder="Escribe una nota para tu equipo de Allianz" value={texto} onChange={(e) => setTexto(e.target.value)} />
       </div>
-      <Boton variante="secundario" tamano="sm" disabled={!texto.trim()} cargando={guardando} textoCargando="Guardando…" onClick={guardar}>Guardar nota</Boton>
+      <Boton variante="secundario" tamano="sm" disabled={!texto.trim()} cargando={guardando} textoCargando="Guardando…" onClick={guardar}>Guardar nota interna</Boton>
     </section>
   )
 }

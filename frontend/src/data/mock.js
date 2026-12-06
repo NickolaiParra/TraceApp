@@ -145,8 +145,13 @@ export const detalles = {
       { autor: 1, fecha: '2026-11-05T10:00', ronda: 3, version: 3, texto: 'Añadimos la adaptación vertical 9:16 de 30 s. Conservamos la fecha límite del 07 nov.', adjuntos: [] },
       { autor: 3, fecha: '2026-11-06T09:10', ronda: 3, version: 3, texto: 'Cargamos el ZIP v3 con ambas proporciones y el cierre acordado. Listo para revisión.', adjuntos: [{ nombre: 'Seguridad_vial_v3.zip', tipo: 'ZIP', tamano: '186 MB' }] },
     ],
+    // Notas privadas que envía el Jefe de área al responder la revisión (solo lectura para Allianz).
     notas: [
       { autor: 6, fecha: '2026-11-06T09:40', ronda: 3, texto: '1. Revisar el contraste del texto en la pieza.\n2. Ajustar la duración final.' },
+    ],
+    // Notas internas entre administradores de Allianz.
+    notasInternas: [
+      { autor: 12, fecha: '2026-11-05T11:20', ronda: 3, texto: 'La adaptación 9:16 la pidió Marketing para el lanzamiento en redes del 10 nov.' },
     ],
     revision: null,
   },

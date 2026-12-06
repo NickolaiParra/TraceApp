@@ -134,3 +134,10 @@
 .nota:first-child { border-top: none; }
 .nota > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 @media (max-width: 768px) { .burbuja { max-width: 100%; } }
+
+/* Paneles de notas: Jefe de área (azul, solo lectura) e internas de Allianz (gris) */
+.tarjeta.panel-notas--jefe { border-top: 4px solid var(--azul); }
+.tarjeta.panel-notas--internas { border-top: 4px solid var(--texto-sec); }
+.panel-notas--internas .notas__ronda { border-color: var(--borde); }
+.panel-notas--internas .notas__titulo { background: var(--fondo); color: var(--texto-sec); }
+.etiqueta-privada--internas { color: var(--texto-sec); }

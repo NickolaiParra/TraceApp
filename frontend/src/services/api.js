@@ -61,7 +61,7 @@ function detalleDe(tarea) {
   if (!detalles[tarea.id]) {
     detalles[tarea.id] = {
       aceptadaEn: null, corteSla: null, audiencia: '', instruccionesExtra: '',
-      entregas: [], rondas: [], mensajes: [], notas: [], revision: null,
+      entregas: [], rondas: [], mensajes: [], notas: [], notasInternas: [], revision: null,
       eventos: [{ fecha: tarea.fechaCreacion, titulo: 'Tarea creada · Por aceptar', detalle: `${nombreUsuario(tarea.responsableAllianz)} registra el brief original.`, tipo: 'principal' }],
     }
   }
@@ -200,11 +200,12 @@ export async function enviarMensaje(id, texto, adjuntos, usuarioId) {
   return copia(mensaje)
 }
 
-// POST /tareas/:id/notas-privadas (solo Allianz)
-export async function agregarNotaPrivada(id, texto, usuarioId) {
+// POST /tareas/:id/notas-internas · notas entre administradores de Allianz (no las ven la agencia ni el Jefe de área)
+export async function agregarNotaInterna(id, texto, usuarioId) {
   await espera(300)
   const tarea = tareas.find((t) => t.id === id)
   const nota = { autor: usuarioId, fecha: ahora(), ronda: tarea.ronda, texto: texto.trim() }
-  detalleDe(tarea).notas.push(nota)
+  const d = detalleDe(tarea)
+  d.notasInternas = [...(d.notasInternas ?? []), nota]
   return copia(nota)
 }

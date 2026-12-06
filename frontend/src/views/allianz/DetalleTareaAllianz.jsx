@@ -8,7 +8,7 @@ import InfoGeneral from '../../components/detalle/InfoGeneral'
 import TiempoSla from '../../components/detalle/TiempoSla'
 import BriefArchivos from '../../components/detalle/BriefArchivos'
 import Seguimiento from '../../components/detalle/Seguimiento'
-import { Chat, DocumentosChat, NotasPrivadas } from '../../components/detalle/Comunicacion'
+import { Chat, DocumentosChat, NotasInternas, NotasJefe } from '../../components/detalle/Comunicacion'
 import ModalEnviarJefe from '../../components/detalle/ModalEnviarJefe'
 import ModalAprobar from '../../components/detalle/ModalAprobar'
 import ModalTarea from '../../components/tablero/ModalTarea'
@@ -16,7 +16,7 @@ import ModalCambiarPrioridad from '../../components/tablero/ModalCambiarPriorida
 import ModalCancelarTarea from '../../components/tablero/ModalCancelarTarea'
 import { useSesion } from '../../auth/SesionContext'
 import {
-  agregarNotaPrivada, contarNoLeidas, enviarMensaje, listarAreas, listarJefesArea, listarResponsablesAgencia,
+  agregarNotaInterna, contarNoLeidas, enviarMensaje, listarAreas, listarJefesArea, listarResponsablesAgencia,
   listarTiposEntregable, listarUsuarios, obtenerTarea,
 } from '../../services/api'
 import { ahora, fechaHora } from '../../utils'
@@ -106,8 +106,9 @@ export default function DetalleTareaAllianz() {
             alEnviar={async (texto, adjuntos) => { await enviarMensaje(tarea.id, texto, adjuntos, usuario.id); await recargar() }} />
         </div>
         <aside className="detalle-columnas__lateral">
-          <NotasPrivadas tarea={tarea} nombreDe={nombreDe} cargoDe={cargoDe}
-            alAgregar={async (texto) => { await agregarNotaPrivada(tarea.id, texto, usuario.id); await recargar() }} />
+          <NotasJefe tarea={tarea} nombreDe={nombreDe} cargoDe={cargoDe} />
+          <NotasInternas tarea={tarea} nombreDe={nombreDe} cargoDe={cargoDe}
+            alAgregar={async (texto) => { await agregarNotaInterna(tarea.id, texto, usuario.id); await recargar() }} />
           <DocumentosChat tarea={tarea} nombreDe={nombreDe} />
         </aside>
       </div>
