@@ -5,7 +5,7 @@ import Icono from './Icono'
 const ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 // Ventana emergente accesible: atrapa el foco, se cierra con Escape y devuelve el foco al cerrar.
-export default function Modal({ titulo, subtitulo, alCerrar, pie, ancho = 'md', children }) {
+export default function Modal({ titulo, subtitulo, alCerrar, pie, ancho = 'md', sinCerrar = false, children }) {
   const ref = useRef(null)
   const idTitulo = useId()
 
@@ -40,9 +40,11 @@ export default function Modal({ titulo, subtitulo, alCerrar, pie, ancho = 'md', 
             <h2 id={idTitulo} className="modal__titulo">{titulo}</h2>
             {subtitulo && <p className="modal__subtitulo">{subtitulo}</p>}
           </div>
-          <button type="button" className="modal__cerrar" onClick={alCerrar} aria-label="Cerrar">
-            <Icono nombre="cerrar" />
-          </button>
+          {!sinCerrar && (
+            <button type="button" className="modal__cerrar" onClick={alCerrar} aria-label="Cerrar">
+              <Icono nombre="cerrar" />
+            </button>
+          )}
         </div>
         <div className="modal__cuerpo">{children}</div>
         {pie && <div className="modal__pie">{pie}</div>}

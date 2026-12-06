@@ -15,6 +15,8 @@ const usar = (nombre) => (...args) => impl[nombre](...args)
 export const iniciarSesion = usar('iniciarSesion')
 export const usuarioActual = usar('usuarioActual')
 export const cerrarSesion = demo.DATOS_DEMO ? async () => {} : real.cerrarSesion
+export const cambiarContrasena = usar('cambiarContrasena')
+export const restablecerContrasena = usar('restablecerContrasena')
 
 // Archivos: enlace temporal de descarga (en modo demo no hay archivos reales)
 export const urlDescarga = demo.DATOS_DEMO ? async () => null : real.urlDescarga

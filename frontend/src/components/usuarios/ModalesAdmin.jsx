@@ -6,7 +6,7 @@ import Selector from '../Selector'
 import Icono from '../Icono'
 import { ROLES } from '../../data/catalogos'
 import {
-  CLAVE_DEMO, crearArea, crearTipo, crearUsuario, editarArea, editarTipo, editarUsuario,
+  CLAVE_DEMO, crearArea, crearTipo, crearUsuario, editarArea, editarTipo, editarUsuario, restablecerContrasena,
 } from '../../services/api'
 
 const ROLES_CON_AREA = ['revisor', 'solicitante']
@@ -39,6 +39,49 @@ function useFormulario(inicial, enviar, alGuardar) {
 const AlertaError = ({ texto }) => texto && (
   <p className="alerta alerta--error" role="alert"><Icono nombre="alerta" tamano={18} />{texto}</p>
 )
+
+// Restablecer la contraseña de otra cuenta: genera una temporal que se muestra una sola vez.
+function RestablecerClave({ usuario }) {
+  const [paso, setPaso] = useState('inicio')
+  const [temporal, setTemporal] = useState('')
+  const [error, setError] = useState('')
+  const restablecer = async () => {
+    setPaso('cargando')
+    setError('')
+    try {
+      setTemporal(await restablecerContrasena(usuario.id))
+      setPaso('listo')
+    } catch (e) {
+      setError(e.message)
+      setPaso('confirmar')
+    }
+  }
+  return (
+    <div className="form-rejilla__ancho">
+      <p className="campo__etiqueta">Contraseña</p>
+      {paso === 'inicio' && (
+        <Boton variante="secundario" tamano="sm" onClick={() => setPaso('confirmar')}>Restablecer contraseña</Boton>
+      )}
+      {(paso === 'confirmar' || paso === 'cargando') && (
+        <div className="alerta alerta--advertencia" role="alert">
+          <Icono nombre="alerta" tamano={18} />
+          <span>
+            La contraseña actual de {usuario.nombre} dejará de funcionar y se generará una temporal que deberá cambiar al ingresar.{' '}
+            <Boton variante="enlace" cargando={paso === 'cargando'} textoCargando="Generando…" onClick={restablecer}>Sí, restablecer</Boton>{' '}
+            <Boton variante="enlace" disabled={paso === 'cargando'} onClick={() => setPaso('inicio')}>Cancelar</Boton>
+          </span>
+        </div>
+      )}
+      {paso === 'listo' && (
+        <p className="alerta alerta--info" role="status">
+          <Icono nombre="check" tamano={18} />
+          <span>Contraseña temporal: <strong>{temporal}</strong>. Cópiala ahora y compártela por un canal seguro; no se volverá a mostrar.</span>
+        </p>
+      )}
+      <AlertaError texto={error} />
+    </div>
+  )
+}
 
 // M-17 · Nuevo usuario / Editar usuario
 export function ModalUsuario({ usuario, areas, adminId, alCerrar, alGuardar }) {
@@ -87,6 +130,7 @@ export function ModalUsuario({ usuario, areas, adminId, alCerrar, alGuardar }) {
           </label>
         )}
       </div>
+      {editar && !propio && <RestablecerClave usuario={usuario} />}
       {!editar && (
         <p className="alerta alerta--info">
           <Icono nombre="alerta" tamano={18} />

@@ -30,7 +30,10 @@ export function SesionProvider({ children }) {
     setUsuario(null)
   }, [])
 
-  const valor = useMemo(() => ({ usuario, cargando, ingresar, salir }), [usuario, cargando, ingresar, salir])
+  // Tras cambiar la contraseña se quita la marca de contraseña temporal de la sesión actual.
+  const claveCambiada = useCallback(() => setUsuario((u) => (u ? { ...u, debeCambiarClave: false } : u)), [])
+
+  const valor = useMemo(() => ({ usuario, cargando, ingresar, salir, claveCambiada }), [usuario, cargando, ingresar, salir, claveCambiada])
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>
 }
 
