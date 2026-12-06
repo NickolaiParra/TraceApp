@@ -151,7 +151,7 @@ export default function DetalleTareaAllianz() {
                 {revisionVigente ? (
                   revisionVigente.estado === 'pendiente'
                     ? <p className="alerta alerta--info">Enviada a {nombreDe(revisionVigente.jefe)} el {fechaHora(revisionVigente.enviadaEn)} · Pendiente de respuesta</p>
-                    : <p className="alerta alerta--info">{nombreDe(revisionVigente.jefe)} respondió el {fechaHora(revisionVigente.respondidaEn)} · {revisionVigente.estado === 'visto_bueno' ? 'Visto bueno' : 'Ajustes sugeridos'}. Su nota está en <Link to={`${base}/comunicacion`}>Comunicación</Link>.</p>
+                    : <p className="alerta alerta--info"><span>{nombreDe(revisionVigente.jefe)} respondió el {fechaHora(revisionVigente.respondidaEn)} · {revisionVigente.estado === 'visto_bueno' ? 'Visto bueno' : 'Ajustes sugeridos'}. Sus notas están en <Link to={`${base}/comunicacion`}>Comunicación</Link>.</span></p>
                 ) : (
                   <Boton bloque disabled={!enRevision || !jefes.length} onClick={() => setModal({ tipo: 'jefe' })}>Enviar tarea al Jefe de área para revisión</Boton>
                 )}

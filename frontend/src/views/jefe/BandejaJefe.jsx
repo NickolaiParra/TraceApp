@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Encabezado, { Pie } from '../../layout/Encabezado'
 import { EtiquetaEstado } from '../../components/Etiquetas'
 import { useSesion } from '../../auth/SesionContext'
 import useEsMovil from '../../hooks/useEsMovil'
+import { ESTADOS } from '../../data/catalogos'
 import { RESULTADOS_REVISION, contarNoLeidas, listarAreas, listarRevisiones } from '../../services/api'
 import { ahora, fecha, fechaCorta, fechaHora } from '../../utils'
 import '../allianz/tablero.css'
@@ -11,6 +12,8 @@ import '../allianz/detalle.css'
 import './jefe.css'
 
 const PESTANAS = [['todas', 'Todas'], ['pendientes', 'Pendientes'], ['respondidas', 'Respondidas']]
+const FILTROS = { texto: '', estado: '', ronda: '', enviada: '', revision: '' }
+const PERIODOS = { '7': 'Últimos 7 días', '30': 'Últimos 30 días' }
 
 // Texto de la columna «Tu revisión».
 export function textoRevision(r) {
@@ -27,6 +30,8 @@ export default function BandejaJefe() {
   const [areas, setAreas] = useState([])
   const [sinLeer, setSinLeer] = useState(0)
   const [pestana, setPestana] = useState('todas')
+  const [filtros, setFiltros] = useState(FILTROS)
+  const [verFiltros, setVerFiltros] = useState(false)
 
   useEffect(() => {
     listarRevisiones(usuario.id).then(setFilas)
@@ -37,7 +42,51 @@ export default function BandejaJefe() {
   const area = areas.find((a) => a.prefijo === usuario.area)?.nombre
   const pendientes = filas?.filter((f) => f.revision.estado === 'pendiente') ?? []
   const respondidas = filas?.filter((f) => f.revision.estado !== 'pendiente') ?? []
-  const visibles = { todas: filas ?? [], pendientes, respondidas }[pestana]
+  const porPestana = { todas: filas ?? [], pendientes, respondidas }[pestana]
+  const visibles = useMemo(() => {
+    const texto = filtros.texto.trim().toLowerCase()
+    const hoy = ahora()
+    return porPestana.filter(({ tarea, revision }) => {
+      if (texto && !`${tarea.id} ${tarea.nombre} ${tarea.tipo}`.toLowerCase().includes(texto)) return false
+      if (filtros.estado && tarea.estado !== filtros.estado) return false
+      if (filtros.ronda && String(revision.ronda) !== filtros.ronda) return false
+      if (filtros.revision && revision.estado !== filtros.revision) return false
+      if (filtros.enviada && (new Date(hoy) - new Date(revision.enviadaEn)) / 86400000 > Number(filtros.enviada)) return false
+      return true
+    })
+  }, [porPestana, filtros])
+  const cambiar = (clave) => (e) => setFiltros((f) => ({ ...f, [clave]: e.target.value }))
+  const hayFiltros = Object.values(filtros).some(Boolean)
+  const opcionesEstado = [...new Set((filas ?? []).map((f) => f.tarea.estado))]
+  const opcionesRonda = [...new Set((filas ?? []).map((f) => f.revision.ronda))].sort((a, b) => a - b)
+  const control = {
+    texto: <input className="campo__input filtro-col" type="search" placeholder="ID o nombre" aria-label="Filtrar por ID o nombre de tarea" value={filtros.texto} onChange={cambiar('texto')} />,
+    estado: (
+      <select className="campo__input filtro-col" aria-label="Filtrar por estado" value={filtros.estado} onChange={cambiar('estado')}>
+        <option value="">Todos</option>
+        {opcionesEstado.map((e) => <option key={e} value={e}>{ESTADOS[e]}</option>)}
+      </select>
+    ),
+    ronda: (
+      <select className="campo__input filtro-col" aria-label="Filtrar por ronda de ajuste" value={filtros.ronda} onChange={cambiar('ronda')}>
+        <option value="">Todas</option>
+        {opcionesRonda.map((r) => <option key={r} value={r}>Ronda {r}</option>)}
+      </select>
+    ),
+    enviada: (
+      <select className="campo__input filtro-col" aria-label="Filtrar por fecha de envío" value={filtros.enviada} onChange={cambiar('enviada')}>
+        <option value="">Cualquier fecha</option>
+        {Object.entries(PERIODOS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+      </select>
+    ),
+    revision: (
+      <select className="campo__input filtro-col" aria-label="Filtrar por tu revisión" value={filtros.revision} onChange={cambiar('revision')}>
+        <option value="">Todas</option>
+        {Object.entries(RESULTADOS_REVISION).map(([v, t]) => <option key={v} value={v}>{v === 'pendiente' ? 'Pendiente' : t}</option>)}
+      </select>
+    ),
+  }
+  const limpiar = hayFiltros && <button type="button" className="btn btn--enlace" onClick={() => setFiltros(FILTROS)}>Limpiar filtros</button>
   const indicadores = [
     ['Pendientes de tu revisión', pendientes.length, 'advertencia'],
     ['Aprobadas en primera entrega', respondidas.filter((f) => f.revision.estado === 'visto_bueno' && f.revision.version === 1).length, 'exito'],
@@ -75,12 +124,25 @@ export default function BandejaJefe() {
 
       {!filas ? (
         <p className="cargando" role="status">Cargando revisiones…</p>
-      ) : visibles.length === 0 ? (
+      ) : filas.length === 0 ? (
         <div className="vacio vacio--tablero">
-          <strong>{filas.length ? 'No hay tareas en esta pestaña' : 'Aún no tienes tareas para revisar'}</strong>
+          <strong>Aún no tienes tareas para revisar</strong>
           <p>Cuando el Administrador de Allianz te envíe una entrega para revisión, aparecerá aquí.</p>
         </div>
       ) : esMovil ? (
+        <>
+        <button type="button" className="btn btn--secundario btn--bloque" aria-expanded={verFiltros} onClick={() => setVerFiltros((v) => !v)}>
+          Filtros{hayFiltros ? ' (activos)' : ''} {verFiltros ? '−' : '+'}
+        </button>
+        {verFiltros && (
+          <div className="filtros-bandeja">
+            {[['texto', 'Tarea'], ['estado', 'Estado'], ['ronda', 'Ronda de ajuste'], ['enviada', 'Enviada'], ['revision', 'Tu revisión']].map(([k, t]) => (
+              <label key={k} className="campo"><span className="campo__etiqueta">{t}</span>{control[k]}</label>
+            ))}
+            {limpiar}
+          </div>
+        )}
+        {visibles.length === 0 && <div className="vacio vacio--compacto">Ninguna tarea coincide con los filtros.</div>}
         <ul className="bandeja-tarjetas">
           {visibles.map((f) => (
             <li key={f.tarea.id} className="tarjeta bandeja-tarjeta">
@@ -92,13 +154,23 @@ export default function BandejaJefe() {
             </li>
           ))}
         </ul>
+        </>
       ) : (
         <div className="tabla-contenedor">
           <table className="tabla">
             <thead>
               <tr><th>ID</th><th>Tarea</th><th>Estado</th><th>Ronda de ajuste</th><th>Enviada</th><th>Tu revisión</th><th><span className="sr-only">Acción</span></th></tr>
+              <tr className="tabla__filtros">
+                <th colSpan={2}>{control.texto}</th>
+                <th>{control.estado}</th>
+                <th>{control.ronda}</th>
+                <th>{control.enviada}</th>
+                <th>{control.revision}</th>
+                <th>{limpiar}</th>
+              </tr>
             </thead>
             <tbody>
+              {visibles.length === 0 && <tr><td colSpan={7} className="texto-sec tabla__vacia">Ninguna tarea coincide con los filtros.</td></tr>}
               {visibles.map((f) => (
                 <tr key={f.tarea.id}>
                   <td><strong>{f.tarea.id}</strong></td>

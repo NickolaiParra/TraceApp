@@ -42,3 +42,9 @@ button.pestanas__enlace { background: none; border: none; border-bottom: 2px sol
   .indicador:first-child { grid-column: 1 / -1; }
   .tu-revision__pie { position: sticky; bottom: 0; background: var(--blanco); padding: 10px 0 4px; margin-bottom: -4px; }
 }
+
+/* Filtros por columna de la bandeja */
+.tabla .tabla__filtros th { background: var(--blanco); padding: 8px 16px 10px; font-weight: 400; }
+.filtro-col { height: 34px; font-size: var(--t-pequeno); padding: 0 8px; width: 100%; min-width: 0; }
+.tabla__vacia { text-align: center; padding: 24px; }
+.filtros-bandeja { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
