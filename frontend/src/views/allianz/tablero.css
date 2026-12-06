@@ -1,0 +1,122 @@
+/* V-03 · Tablero de tareas (Allianz) y piezas compartidas de tableros */
+.btn--activo { background: var(--azul-claro); border-color: var(--azul); }
+.texto-sec { color: var(--texto-sec); margin-top: 6px; }
+.cargando { color: var(--texto-sec); padding: 24px 0; }
+
+/* Filtros */
+.filtros {
+  display: grid; grid-template-columns: minmax(220px, 2fr) repeat(5, minmax(120px, 1fr)) auto auto;
+  gap: 12px; align-items: end; background: var(--blanco); border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta); padding: 16px;
+}
+.filtros .campo__etiqueta { font-size: var(--t-pequeno); }
+.filtros__casilla { height: var(--alto-control); }
+.filtros__total { height: var(--alto-control); display: flex; align-items: center; color: var(--texto-sec); white-space: nowrap; }
+
+/* Matriz responsable × prioridad */
+.matriz { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); overflow: hidden; }
+.matriz__fila { display: grid; grid-template-columns: 220px repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--borde); }
+.matriz__cabecera { border-top: none; font-size: var(--t-pequeno); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.matriz__cabecera > div { padding: 12px 14px; }
+.matriz__cabecera span { font-weight: 400; }
+.matriz__cabecera .matriz__col--alta { color: var(--prioridad-alta); }
+.matriz__cabecera .matriz__col--media { color: var(--advertencia); }
+.matriz__cabecera .matriz__col--baja { color: var(--prioridad-baja); }
+.matriz__col--alta { background: #fffbfa; }
+.matriz__col--media { background: #fffcf5; }
+.matriz__col--baja { background: #f8faff; }
+.matriz__persona { display: flex; gap: 10px; align-items: flex-start; padding: 14px; }
+.matriz__nombre { font-weight: 700; }
+.matriz__cargo, .matriz__cuenta { font-size: var(--t-pequeno); color: var(--texto-sec); }
+.matriz__cuenta { margin-top: 4px; }
+.matriz__celda { padding: 10px; border-left: 1px solid var(--borde); }
+.vacio--compacto { padding: 16px 10px; font-size: var(--t-pequeno); }
+
+.lista-tarjetas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* Tarjeta de tarea */
+.tarjeta-tarea {
+  position: relative; background: var(--blanco); border: 1px solid var(--borde); border-left-width: 4px;
+  border-radius: var(--radio-tarjeta); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+  box-shadow: var(--sombra);
+}
+.tarjeta-tarea--alta { border-left-color: var(--prioridad-alta); }
+.tarjeta-tarea--media { border-left-color: #f79009; }
+.tarjeta-tarea--baja { border-left-color: var(--prioridad-baja); }
+.tarjeta-tarea--nueva { outline: 2px solid var(--azul); outline-offset: 2px; animation: resaltar 2s ease-out; }
+@keyframes resaltar { from { background: var(--azul-claro); } to { background: var(--blanco); } }
+.tarjeta-tarea__fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tarjeta-tarea__id { font-size: var(--t-pequeno); font-weight: 700; color: var(--texto-sec); }
+.tarjeta-tarea__nombre { font-size: var(--t-cuerpo); font-weight: 700; line-height: 1.3; }
+.tarjeta-tarea__enlace { color: var(--texto); text-decoration: none; }
+.tarjeta-tarea__enlace:hover { color: var(--azul); text-decoration: underline; }
+.tarjeta-tarea__tipo, .tarjeta-tarea__fecha { font-size: var(--t-pequeno); color: var(--texto-sec); }
+.tarjeta-tarea__fecha { display: flex; align-items: center; gap: 6px; }
+.tarjeta-tarea__ronda { font-size: 11px; font-weight: 700; color: var(--morado); background: var(--morado-fondo); padding: 1px 6px; border-radius: 4px; }
+
+/* M-03 · Menú de tarjeta */
+.menu-tarjeta { position: relative; }
+.menu-tarjeta__boton {
+  width: 32px; height: 32px; margin: -6px -6px -6px 0; border: none; background: none; border-radius: var(--radio);
+  display: grid; place-items: center; cursor: pointer; color: var(--texto-sec); fill: currentColor;
+}
+.menu-tarjeta__boton:hover, .menu-tarjeta__boton[aria-expanded="true"] { background: var(--fondo); color: var(--texto); }
+.menu-tarjeta__lista {
+  position: absolute; right: 0; top: 30px; z-index: 10; min-width: 190px; list-style: none; margin: 0; padding: 6px;
+  background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); box-shadow: var(--sombra-modal);
+}
+.menu-tarjeta__lista button {
+  width: 100%; text-align: left; padding: 10px 12px; border: none; background: none; border-radius: var(--radio); cursor: pointer;
+}
+.menu-tarjeta__lista button:hover, .menu-tarjeta__lista button:focus-visible { background: var(--azul-claro); color: var(--azul); outline: none; }
+
+/* Leyenda */
+.leyenda {
+  display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: var(--t-pequeno); color: var(--texto-sec);
+  background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); padding: 12px 16px;
+}
+.leyenda strong { color: var(--texto); }
+.leyenda__fila { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.leyenda__barra { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda__barra::before { content: ''; width: 4px; height: 14px; border-radius: 2px; }
+.leyenda__barra--alta::before { background: var(--prioridad-alta); }
+.leyenda__barra--media::before { background: #f79009; }
+.leyenda__barra--baja::before { background: var(--prioridad-baja); }
+
+/* Ventanas de tareas (M-01, M-04, M-05) */
+.form-seccion { display: flex; flex-direction: column; gap: 14px; }
+.form-seccion + .form-seccion { border-top: 1px solid var(--borde); padding-top: 16px; }
+.form-seccion__titulo { font-size: var(--t-subtitulo); font-weight: 700; color: var(--azul); }
+.form-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.form-rejilla__ancho { grid-column: 1 / -1; }
+.adjunto { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.adjunto__nombre { font-size: 13px; display: inline-flex; gap: 10px; align-items: center; }
+.desplegable { align-self: flex-start; background: none; border: none; color: var(--azul); font-weight: 600; cursor: pointer; padding: 4px 0; }
+.modal__nota { margin-right: auto; font-size: var(--t-pequeno); color: var(--texto-sec); }
+.resumen-tarea { background: var(--fondo); border-radius: var(--radio-tarjeta); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.resumen-tarea__etiqueta { font-size: var(--t-pequeno); color: var(--texto-sec); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.resumen-tarea__datos { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: var(--t-pequeno); color: var(--texto-sec); }
+.fila-dato { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+
+@media (max-width: 1200px) {
+  .filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .filtros__buscar { grid-column: 1 / -1; }
+}
+
+@media (max-width: 768px) {
+  .filtros { grid-template-columns: 1fr; }
+  .filtros__casilla, .filtros__total { height: auto; }
+  .lista-prioridad { display: flex; flex-direction: column; gap: 20px; }
+  .lista-prioridad__titulo { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 10px; }
+  .lista-prioridad__titulo span { font-weight: 400; }
+  .lista-prioridad__grupo--alta .lista-prioridad__titulo { color: var(--prioridad-alta); }
+  .lista-prioridad__grupo--media .lista-prioridad__titulo { color: var(--advertencia); }
+  .lista-prioridad__grupo--baja .lista-prioridad__titulo { color: var(--prioridad-baja); }
+  .leyenda { flex-direction: column; }
+  .form-rejilla { grid-template-columns: 1fr; }
+  .modal__nota { margin: 0; text-align: center; }
+}
+.menu-tarjeta__lista .menu-tarjeta__peligro { color: var(--error); border-top: 1px solid var(--borde); border-radius: 0 0 var(--radio) var(--radio); }
+.menu-tarjeta__lista .menu-tarjeta__peligro:hover, .menu-tarjeta__lista .menu-tarjeta__peligro:focus-visible { background: var(--error-fondo); color: var(--error); }
+.vacio--tablero { background: var(--blanco); padding: 56px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.vacio--tablero strong { font-size: var(--t-subtitulo); font-weight: 700; margin: 0; }

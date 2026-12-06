@@ -40,3 +40,74 @@ export function cuentaDemo(clave) {
 }
 
 export const CLAVE_DEMO = datos.CLAVE_PRUEBA
+
+// ---------------------------------------------------------------------------
+// Tareas y catálogos (estado en memoria mientras no exista el backend)
+
+const copia = (x) => structuredClone(x)
+// Por defecto el sistema arranca sin tareas. Las tareas de ejemplo del prototipo solo se cargan
+// con VITE_DATOS_DEMO=true (demostraciones y capturas del documento).
+export const DATOS_DEMO = import.meta.env.VITE_DATOS_DEMO === 'true'
+let tareas = DATOS_DEMO ? copia(datos.tareas) : []
+
+// GET /tareas
+export async function listarTareas() {
+  await espera(250)
+  return copia(tareas)
+}
+
+// GET /tipos-entregable
+export async function listarTiposEntregable() {
+  await espera(100)
+  return copia(datos.tiposEntregable)
+}
+
+// GET /usuarios?rol=agencia (personas que ejecutan tareas)
+export async function listarResponsablesAgencia() {
+  await espera(100)
+  return datos.usuarios.filter((u) => u.rol === 'agencia' && u.activo && !u.coordinacion).map(sinClave)
+}
+
+export async function contarNoLeidas(rol) {
+  return datos.notificacionesSinLeer[rol] ?? 0
+}
+
+function siguienteId(area) {
+  const numeros = tareas.filter((t) => t.id.startsWith(`${area}-`)).map((t) => Number(t.id.split('-')[1]))
+  const base = { CV: 100, MK: 200, TH: 300 }[area] ?? 100
+  return `${area}-${Math.max(base, ...numeros) + 1}`
+}
+
+// POST /tareas · el servidor asigna el ID y la fecha de ingreso
+export async function crearTarea(datosTarea, usuarioId) {
+  await espera(600)
+  const tarea = {
+    ...datosTarea,
+    id: siguienteId(datosTarea.area),
+    estado: 'por_aceptar',
+    sla: 'no_iniciado',
+    ronda: 0,
+    responsableAllianz: usuarioId,
+    fechaCreacion: new Date().toISOString().slice(0, 16),
+  }
+  tareas = [...tareas, tarea]
+  return copia(tarea)
+}
+
+// POST /tareas/:id/cancelar · borrado lógico: la tarea no se elimina, queda «cancelada» con autor, fecha y motivo
+export async function cancelarTarea(id, motivo, usuarioId) {
+  await espera(500)
+  if (!motivo?.trim()) throw new ErrorApi('validacion', 'El motivo de la cancelación es obligatorio.')
+  tareas = tareas.map((t) => (t.id === id
+    ? { ...t, estado: 'cancelada', canceladaEn: new Date().toISOString().slice(0, 16), canceladaPor: usuarioId, motivoCancelacion: motivo.trim() }
+    : t))
+  return copia(tareas.find((t) => t.id === id))
+}
+
+// PATCH /tareas/:id/prioridad
+export async function cambiarPrioridad(id, prioridad, motivo) {
+  await espera(500)
+  if (!motivo?.trim()) throw new ErrorApi('validacion', 'El motivo del cambio es obligatorio.')
+  tareas = tareas.map((t) => (t.id === id ? { ...t, prioridad } : t))
+  return copia(tareas.find((t) => t.id === id))
+}

@@ -67,6 +67,7 @@
 .estado--correccion { background: var(--error-fondo); color: var(--error); }
 .estado--finalizado { background: var(--exito-fondo); color: var(--exito); }
 .estado--rechazada { background: var(--error-fondo); color: var(--error); }
+.estado--cancelada { background: var(--gris-fondo); color: var(--texto-sec); text-decoration: line-through; }
 .estado--cerrada_incumplimiento { background: var(--error); color: var(--blanco); }
 
 .prioridad--alta { background: var(--error-fondo); color: var(--prioridad-alta); }
@@ -104,3 +105,70 @@
   padding: 32px 16px; text-align: center; color: var(--texto-sec);
 }
 .vacio strong { display: block; color: var(--texto); margin-bottom: 4px; font-weight: 400; }
+
+/* Campos: área de texto y lista desplegable */
+.campo__input--area { height: auto; min-height: 76px; padding: 10px 12px; resize: vertical; line-height: 1.45; }
+.campo__input--area:focus { padding: 9px 11px; }
+.campo__select {
+  appearance: none; padding-right: 36px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234B5563' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.campo__select:focus { padding-right: 35px; }
+
+/* Casilla de verificación */
+.casilla { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+.casilla input { width: 18px; height: 18px; accent-color: var(--azul); margin: 0; }
+
+/* Ventanas emergentes */
+.modal__fondo {
+  position: fixed; inset: 0; z-index: 100; background: rgba(16, 24, 40, .45);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.modal {
+  background: var(--blanco); border-radius: 12px; box-shadow: var(--sombra-modal);
+  width: 100%; max-height: calc(100vh - 48px); display: flex; flex-direction: column;
+}
+.modal--sm { max-width: 440px; }
+.modal--md { max-width: 520px; }
+.modal--lg { max-width: 920px; }
+.modal__cabecera { display: flex; justify-content: space-between; gap: 16px; padding: 22px 24px 8px; }
+.modal__titulo { font-size: 20px; font-weight: 700; }
+.modal__subtitulo { color: var(--texto-sec); font-size: 13px; margin-top: 4px; }
+.modal__cerrar {
+  width: 36px; height: 36px; flex: none; border: none; background: none; border-radius: var(--radio);
+  color: var(--texto-sec); display: grid; place-items: center; cursor: pointer; margin: -6px -8px 0 0;
+}
+.modal__cerrar:hover { background: var(--fondo); }
+.modal__cuerpo { padding: 12px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.modal__pie { padding: 14px 24px 22px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; }
+.modal__exito { display: flex; gap: 14px; align-items: flex-start; }
+.modal__exito-icono {
+  width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--exito-fondo); color: var(--exito);
+}
+
+/* Selector de prioridad (botones de opción) */
+.opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border: none; padding: 0; margin: 0; }
+.opciones legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.opcion { position: relative; }
+.opcion input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.opcion > span {
+  display: flex; align-items: center; justify-content: center; gap: 4px; height: 40px;
+  border: 1px solid var(--borde-fuerte); border-radius: var(--radio); background: var(--blanco); font-weight: 600;
+}
+.opcion input:checked + span { border: 2px solid var(--azul); background: var(--azul-claro); color: var(--azul); }
+.opcion input:focus-visible + span { outline: 2px solid var(--azul); outline-offset: 2px; }
+
+@media (max-width: 768px) {
+  .modal__fondo { padding: 12px; align-items: flex-end; }
+  .modal { max-width: 342px !important; margin: 0 auto; max-height: calc(100vh - 24px); }
+  .modal__cabecera { padding: 18px 18px 6px; }
+  .modal__cuerpo { padding: 10px 18px; }
+  .modal__pie { padding: 12px 18px 18px; flex-direction: column-reverse; align-items: stretch; }
+  .modal__pie .btn { width: 100%; }
+}
+
+.alerta--advertencia { background: var(--advertencia-fondo); color: var(--advertencia); }
+.btn--peligro-solido { background: var(--error); color: var(--blanco); }
+.btn--peligro-solido:hover:not(:disabled) { background: #912018; }

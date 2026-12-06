@@ -11,6 +11,16 @@ npm run dev      # http://localhost:5173
 npm run build    # compila en dist/
 ```
 
+## Datos de ejemplo
+
+El sistema arranca **sin tareas**. Para cargar las tareas de ejemplo del prototipo (demostraciones y capturas), crea `frontend/.env.local` con:
+
+```bash
+VITE_DATOS_DEMO=true
+```
+
+o ejecuta `VITE_DATOS_DEMO=true npm run dev`. Ver `.env.example`.
+
 ## Estructura
 
 ```

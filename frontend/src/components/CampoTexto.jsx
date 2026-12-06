@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import Icono from './Icono'
 
-export default function CampoTexto({ etiqueta, error, ayuda, tipo = 'text', className = '', ...props }) {
+export default function CampoTexto({ etiqueta, error, ayuda, tipo = 'text', multilinea, className = '', ...props }) {
   const id = useId()
   const [visible, setVisible] = useState(false)
   const esClave = tipo === 'password'
@@ -10,14 +10,25 @@ export default function CampoTexto({ etiqueta, error, ayuda, tipo = 'text', clas
     <div className={`campo ${error ? 'campo--error' : ''} ${className}`}>
       <label className="campo__etiqueta" htmlFor={id}>{etiqueta}</label>
       <div className="campo__control">
-        <input
-          id={id}
-          className={`campo__input ${esClave ? 'campo__input--icono' : ''}`}
-          type={esClave && visible ? 'text' : tipo}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={idMensaje}
-          {...props}
-        />
+        {multilinea ? (
+          <textarea
+            id={id}
+            className="campo__input campo__input--area"
+            rows={3}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={idMensaje}
+            {...props}
+          />
+        ) : (
+          <input
+            id={id}
+            className={`campo__input ${esClave ? 'campo__input--icono' : ''}`}
+            type={esClave && visible ? 'text' : tipo}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={idMensaje}
+            {...props}
+          />
+        )}
         {esClave && (
           <button
             type="button"
