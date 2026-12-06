@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 // M-03 · Menú de tarjeta
-export default function MenuTarjeta({ tarea, opciones }) {
+export default function MenuTarjeta({ tarea, opciones, etiqueta }) {
   const [abierto, setAbierto] = useState(false)
   const ref = useRef(null)
   const id = useId()
@@ -32,14 +32,15 @@ export default function MenuTarjeta({ tarea, opciones }) {
     <div className="menu-tarjeta" ref={ref}>
       <button
         type="button"
-        className="menu-tarjeta__boton"
-        aria-label={`Opciones de ${tarea.id}`}
+        className={etiqueta ? 'btn btn--secundario btn--sm' : 'menu-tarjeta__boton'}
+        aria-label={etiqueta ? undefined : `Opciones de ${tarea.id}`}
         aria-haspopup="menu"
         aria-expanded={abierto}
         aria-controls={id}
         onClick={() => setAbierto((v) => !v)}
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
+        {etiqueta}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
       </button>
       {abierto && (
         <ul id={id} role="menu" className="menu-tarjeta__lista">

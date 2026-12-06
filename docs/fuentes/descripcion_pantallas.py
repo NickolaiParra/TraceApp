@@ -109,7 +109,7 @@ vista("V-04", "Detalle de tarea · Resumen (Allianz)", "Administrador Allianz", 
       "con horas consumidas sobre el total, porcentaje, barra de progreso y horas restantes. Columna «Acciones del "
       "administrador»: Revisión interna, Ajustes a la agencia y Aprobación y cierre (con comentario de cierre para el solicitante).",
       "Enviar tarea al Jefe de área para revisión, Consolidar observaciones y solicitar ajustes a la agencia, Aprobar entrega y cerrar tarea.",
-      "Según el estado de la tarea; con modales de envío al Jefe de área, aprobación y sus confirmaciones.",
+      "Según el estado de la tarea: las acciones de revisión se habilitan cuando hay una entrega En revisión; tras el envío al Jefe de área se muestra «Enviada a … · Pendiente de respuesta»; una tarea Finalizada muestra «Tarea cerrada» con el comentario de cierre y una Cancelada, el motivo. Botón Opciones con Cambiar prioridad, Duplicar tarea y Cancelar tarea. Con modales de envío al Jefe de área, aprobación y sus confirmaciones.",
       "HU-14, HU-17, HU-22",
       "Allianz / Detalle de tarea / Resumen (+ Mobile)")
 vista("V-05", "Detalle de tarea · Brief y archivos (Allianz)", "Administrador Allianz", "Pestaña",
@@ -131,10 +131,11 @@ vista("V-06", "Detalle de tarea · Seguimiento (Allianz)", "Administrador Allian
       "Allianz / Detalle de tarea / Seguimiento (+ Mobile)")
 vista("V-07", "Detalle de tarea · Comunicación (Allianz)", "Administrador Allianz", "Pestaña",
       "Conversar con la agencia por ronda de ajuste y leer las notas privadas del Jefe de área.",
-      "Chat Allianz / agencia: cada mensaje lleva autor, ronda y versión, hora y adjuntos descargables. Caja «Mensaje para la "
-      "agencia · Ronda de ajuste N» con adjuntos. Panel «Notas privadas del Jefe de área» marcado «Solo Allianz · No visible "
-      "para la agencia», con campo «Nueva nota privada». Panel «Documentos adjuntos en el chat» agrupado por ronda.",
-      "Enviar mensaje, adjuntar archivos, quitar adjunto, descargar, escribir nota privada.",
+      "Chat Allianz / agencia agrupado por ronda de ajuste (separador «Ronda de ajuste N · vN»): cada mensaje es una burbuja con iniciales, nombre, etiqueta de rol (Allianz o Agencia), hora y adjuntos descargables; los mensajes propios se alinean a la derecha. Caja «Mensaje para la "
+      "agencia · Ronda de ajuste N» con adjuntos. Panel «Notas privadas del Jefe de área» (solo lectura: las escribe el jefe al revisar; solo Allianz, no visible para "
+      "la agencia), con las notas en un recuadro por ronda de ajuste. Panel separado «Notas internas de Allianz» para notas entre "
+      "administradores (no las ven la agencia ni el Jefe de área), con campo «Nueva nota interna». Panel «Documentos adjuntos en el chat» agrupado por ronda.",
+      "Enviar mensaje, adjuntar archivos, quitar adjunto, descargar, escribir nota interna.",
       "—", "HU-15, HU-16",
       "Allianz / Detalle de tarea / Comunicación (+ Mobile)")
 vista("V-08", "Consolidar observaciones", "Administrador Allianz", "Vista",

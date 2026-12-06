@@ -4,7 +4,6 @@ import Boton from '../Boton'
 import CampoTexto from '../CampoTexto'
 import Selector from '../Selector'
 import SelectorPrioridad from './SelectorPrioridad'
-import { AREAS } from '../../data/catalogos'
 import { crearTarea } from '../../services/api'
 
 const MAX_MB = 250
@@ -15,7 +14,7 @@ const VACIA = {
 const OBLIGATORIOS = ['nombre', 'fechaLimite', 'area', 'tipo', 'responsable', 'descripcion', 'objetivo', 'prioridad']
 
 // M-01 · Nueva tarea  /  M-05 · Duplicar tarea (base = tarea original)
-export default function ModalTarea({ base, tipos, responsables, usuarioId, alCerrar, alGuardar }) {
+export default function ModalTarea({ base, tipos, areas, responsables, usuarioId, alCerrar, alGuardar }) {
   const duplicar = Boolean(base)
   const [datos, setDatos] = useState(() => duplicar
     ? { ...VACIA, ...Object.fromEntries(Object.keys(VACIA).map((k) => [k, base[k] ?? VACIA[k]])), nombre: `${base.nombre} (copia)`, responsable: String(base.responsable), fechaLimite: '' }
@@ -62,8 +61,9 @@ export default function ModalTarea({ base, tipos, responsables, usuarioId, alCer
         <div className="form-rejilla">
           <CampoTexto etiqueta="Nombre de la tarea *" className="form-rejilla__ancho" value={datos.nombre} onChange={set('nombre')} placeholder="Ej.: Campaña de seguridad vial" data-autofocus />
           <CampoTexto etiqueta="Fecha de entrega *" tipo="date" value={datos.fechaLimite} onChange={set('fechaLimite')} />
-          <Selector etiqueta="Área solicitante *" placeholder="Selecciona el área" ayuda="El ID se asigna según el área"
-            opciones={Object.entries(AREAS).map(([valor, n]) => ({ valor, texto: `${valor} · ${n}` }))} value={datos.area} onChange={set('area')} />
+          <Selector etiqueta="Área solicitante *" placeholder={areas.length ? 'Selecciona el área' : 'No hay áreas registradas'}
+            ayuda={areas.length ? 'El ID se forma con el prefijo del área' : 'Crea las áreas en Usuarios › Áreas'} disabled={!areas.length}
+            opciones={areas.map((a) => ({ valor: a.prefijo, texto: `${a.prefijo} · ${a.nombre}` }))} value={datos.area} onChange={set('area')} />
           <Selector etiqueta="Tipo de entregable *" placeholder="Selecciona el tipo"
             opciones={tipos.map((t) => ({ valor: t.nombre, texto: t.nombre }))} value={datos.tipo} onChange={set('tipo')} />
           <Selector etiqueta="Responsable en la agencia *" placeholder="Selecciona a la persona"

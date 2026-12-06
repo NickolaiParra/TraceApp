@@ -6,7 +6,7 @@ export const ROLES = {
     seccion: 'Allianz',
     inicio: '/allianz/tablero',
     menu: [
-      { a: '/allianz/tablero', texto: 'Tablero', icono: 'tablero' },
+      { a: '/allianz/tablero', texto: 'Tablero', icono: 'tablero', activoEn: '/allianz/tareas/' },
       { a: '/allianz/metricas', texto: 'Métricas', icono: 'metricas' },
       { a: '/allianz/usuarios', texto: 'Usuarios', icono: 'usuarios' },
     ],
@@ -16,7 +16,7 @@ export const ROLES = {
     seccion: 'Agencia',
     inicio: '/agencia/tablero',
     menu: [
-      { a: '/agencia/tablero', texto: 'Tablero', icono: 'tablero' },
+      { a: '/agencia/tablero', texto: 'Tablero', icono: 'tablero', activoEn: '/agencia/tareas/' },
       { a: '/agencia/metricas', texto: 'Métricas', icono: 'metricas' },
     ],
   },
@@ -25,7 +25,7 @@ export const ROLES = {
     seccion: 'Jefe de área',
     inicio: '/jefe/bandeja',
     menu: [
-      { a: '/jefe/bandeja', texto: 'Bandeja', icono: 'bandeja' },
+      { a: '/jefe/bandeja', texto: 'Bandeja', icono: 'bandeja', activoEn: '/jefe/tareas/' },
       { a: '/jefe/metricas', texto: 'Métricas', icono: 'metricas' },
     ],
   },
@@ -34,7 +34,7 @@ export const ROLES = {
     seccion: 'Solicitante',
     inicio: '/solicitante/solicitudes',
     menu: [
-      { a: '/solicitante/solicitudes', texto: 'Mis solicitudes', icono: 'solicitudes' },
+      { a: '/solicitante/solicitudes', texto: 'Mis solicitudes', icono: 'solicitudes', activoEn: '/solicitante/tareas/' },
       { a: '/solicitante/metricas', texto: 'Métricas', icono: 'metricas' },
     ],
   },
@@ -69,8 +69,3 @@ export const CAUSAS_AJUSTE = {
   cambio_alcance: 'Cambio de alcance',
 }
 
-export const AREAS = {
-  CV: 'Calidad de Vida',
-  MK: 'Marketing',
-  TH: 'Talento Humano',
-}

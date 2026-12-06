@@ -8,13 +8,16 @@ import { ROLES } from '../data/catalogos'
 import './layout.css'
 
 function Menu({ rol, alNavegar }) {
+  const { pathname } = useLocation()
   return (
     <nav aria-label="Menú principal">
       <p className="menu__seccion">{ROLES[rol].seccion}</p>
       <ul className="menu__lista">
         {ROLES[rol].menu.map((item) => (
           <li key={item.a}>
-            <NavLink to={item.a} className="menu__enlace" onClick={alNavegar}>
+            <NavLink to={item.a} onClick={alNavegar}
+              className={({ isActive }) => `menu__enlace${isActive || (item.activoEn && pathname.startsWith(item.activoEn)) ? ' active' : ''}`}
+              aria-current={item.activoEn && pathname.startsWith(item.activoEn) ? 'page' : undefined}>
               <Icono nombre={item.icono} />
               {item.texto}
             </NavLink>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Encabezado, { Pie } from '../../layout/Encabezado'
 import Boton from '../../components/Boton'
 import { ModalExito } from '../../components/Modal'
@@ -11,8 +11,8 @@ import ModalCambiarPrioridad from '../../components/tablero/ModalCambiarPriorida
 import ModalCancelarTarea from '../../components/tablero/ModalCancelarTarea'
 import { useSesion } from '../../auth/SesionContext'
 import useEsMovil from '../../hooks/useEsMovil'
-import { contarNoLeidas, listarResponsablesAgencia, listarTareas, listarTiposEntregable } from '../../services/api'
-import { AREAS, PRIORIDADES } from '../../data/catalogos'
+import { contarNoLeidas, listarAreas, listarResponsablesAgencia, listarTareas, listarTiposEntregable } from '../../services/api'
+import { PRIORIDADES } from '../../data/catalogos'
 import './tablero.css'
 
 const ORDEN = ['alta', 'media', 'baja']
@@ -24,6 +24,7 @@ export default function TableroAllianz() {
   const esMovil = useEsMovil()
   const [tareas, setTareas] = useState(null)
   const [tipos, setTipos] = useState([])
+  const [areas, setAreas] = useState([])
   const [responsables, setResponsables] = useState([])
   const [sinLeer, setSinLeer] = useState(0)
   const [filtros, setFiltros] = useState(FILTROS_VACIOS)
@@ -35,6 +36,7 @@ export default function TableroAllianz() {
   useEffect(() => {
     listarTareas().then(setTareas)
     listarTiposEntregable().then(setTipos)
+    listarAreas().then(setAreas)
     listarResponsablesAgencia().then(setResponsables)
     contarNoLeidas(usuario.rol).then(setSinLeer)
   }, [usuario.rol])
@@ -91,7 +93,7 @@ export default function TableroAllianz() {
       )}
       {(!esMovil || verFiltros) && (
         <div id="panel-filtros">
-          <FiltrosTablero filtros={filtros} setFiltros={setFiltros} tipos={tipos} total={visibles.length} />
+          <FiltrosTablero filtros={filtros} setFiltros={setFiltros} tipos={tipos} areas={areas} total={visibles.length} />
         </div>
       )}
 
@@ -100,8 +102,17 @@ export default function TableroAllianz() {
       ) : tareas.length === 0 ? (
         <div className="vacio vacio--tablero">
           <strong>Aún no hay tareas</strong>
-          <p>Crea la primera tarea para que la agencia la reciba en su tablero.</p>
-          <Boton onClick={() => setModal({ tipo: 'nueva' })}><span aria-hidden="true">+</span> Nueva tarea</Boton>
+          {areas.length ? (
+            <>
+              <p>Crea la primera tarea para que la agencia la reciba en su tablero.</p>
+              <Boton onClick={() => setModal({ tipo: 'nueva' })}><span aria-hidden="true">+</span> Nueva tarea</Boton>
+            </>
+          ) : (
+            <>
+              <p>Antes de crear tareas, registra las áreas solicitantes y su prefijo en Usuarios › Áreas.</p>
+              <Link className="btn btn--primario" to="/allianz/usuarios">Ir a Usuarios</Link>
+            </>
+          )}
         </div>
       ) : esMovil ? (
         <div className="lista-prioridad">
@@ -154,7 +165,7 @@ export default function TableroAllianz() {
       )}
 
       <div className="leyenda">
-        <p><strong>Prefijos:</strong> {Object.entries(AREAS).map(([k, v]) => `${k} ${v}`).join(' · ')}</p>
+        {areas.length > 0 && <p><strong>Prefijos:</strong> {areas.map((a) => `${a.prefijo} ${a.nombre}`).join(' · ')}</p>}
         <p className="leyenda__fila"><strong>SLA:</strong> <EtiquetaSla sla="en_tiempo" /> <EtiquetaSla sla="por_vencer" /> <EtiquetaSla sla="vencida" /></p>
         <p className="leyenda__fila">
           <strong>Prioridad:</strong>
@@ -165,10 +176,10 @@ export default function TableroAllianz() {
       <Pie izquierda="TraceApp · Seguimiento de producción audiovisual" derecha={`${tareas?.length ?? 0} tareas registradas`} />
 
       {modal?.tipo === 'nueva' && (
-        <ModalTarea tipos={tipos} responsables={responsables} usuarioId={usuario.id} alCerrar={cerrar} alGuardar={(t) => creada(t, 'creada')} />
+        <ModalTarea tipos={tipos} areas={areas} responsables={responsables} usuarioId={usuario.id} alCerrar={cerrar} alGuardar={(t) => creada(t, 'creada')} />
       )}
       {modal?.tipo === 'duplicar' && (
-        <ModalTarea base={modal.tarea} tipos={tipos} responsables={responsables} usuarioId={usuario.id} alCerrar={cerrar} alGuardar={(t) => creada(t, 'duplicada')} />
+        <ModalTarea base={modal.tarea} tipos={tipos} areas={areas} responsables={responsables} usuarioId={usuario.id} alCerrar={cerrar} alGuardar={(t) => creada(t, 'duplicada')} />
       )}
       {modal?.tipo === 'prioridad' && (
         <ModalCambiarPrioridad tarea={modal.tarea} alCerrar={cerrar} alGuardar={actualizada} />
