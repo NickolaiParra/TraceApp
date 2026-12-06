@@ -220,7 +220,7 @@ export default function DetalleTareaAgencia() {
                 {tarea.estado === 'en_revision' && (
                   <div className="alerta alerta--info aviso-sla" role="note">
                     <strong>Esperando respuesta del cliente</strong>
-                    <p>La entrega v{ultima?.version} está en revisión. No hay cambios de estado disponibles para la agencia en este momento.</p>
+                    <p>{ultima ? `La entrega v${ultima.version} está en revisión.` : 'La entrega está en revisión.'} No hay cambios de estado disponibles para la agencia en este momento.</p>
                   </div>
                 )}
                 <h3 className="subtitulo-tarjeta">Transiciones de producción</h3>
@@ -241,13 +241,13 @@ export default function DetalleTareaAgencia() {
                       <strong>SLA en pausa desde el {fechaCorta(tarea.pausa.desde)}</strong>
                       <p>Motivo: {tarea.pausa.motivo}</p>
                     </div>
-                    {botonPausa && <div className="boton-bloque">{botonPausa}</div>}
+                    <Boton variante="secundario" bloque onClick={() => ejecutar(reanudarSla(tarea.id, usuario.id), { tipo: 'reanudada' })}>Reanudar SLA</Boton>
                     <p className="texto-pequeno">Al reanudar, el SLA continúa desde {usadas} h consumidas.</p>
                   </>
                 ) : (
                   <>
                     <p className="texto-sec">Puedes solicitar una pausa indicando un motivo obligatorio. El tiempo no se reinicia.</p>
-                    <Boton variante="secundario" bloque onClick={() => setModal({ tipo: 'pausar' })}>Pausar SLA</Boton>
+                    <Boton variante="secundario" bloque disabled={!puedePausar} onClick={() => setModal({ tipo: 'pausar' })}>Pausar SLA</Boton>
                     <p className="texto-pequeno">SLA activo hasta confirmar la pausa.</p>
                   </>
                 )}

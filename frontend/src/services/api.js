@@ -64,8 +64,28 @@ function detalleDe(tarea) {
       entregas: [], rondas: [], mensajes: [], notas: [], notasInternas: [], revision: null,
       eventos: [{ fecha: tarea.fechaCreacion, titulo: 'Tarea creada · Por aceptar', detalle: `${nombreUsuario(tarea.responsableAllianz)} registra el brief original.`, tipo: 'principal' }],
     }
+    if (DATOS_DEMO && !['por_aceptar', 'rechazada'].includes(tarea.estado)) completarEjemplo(tarea, detalles[tarea.id])
   }
   return detalles[tarea.id]
+}
+
+// Tareas de ejemplo sin historial propio: se completan con una aceptación y sus entregas
+// para que su detalle sea coherente con el estado que muestran en el tablero.
+function completarEjemplo(tarea, d) {
+  const mas = (iso, horas) => new Date(new Date(`${iso}Z`).getTime() + horas * 3600000).toISOString().slice(0, 16)
+  // La aceptación se ubica para que el SLA consumido coincida con la etiqueta de SLA del tablero.
+  const horas = datos.tiposEntregable.find((t) => t.nombre === tarea.tipo)?.horasEntrega ?? 120
+  const consumido = { en_tiempo: 0.5, por_vencer: 0.8, vence_manana: 0.85, vencida: 1.1, entregada: 0.7 }[tarea.sla] ?? 0.5
+  const desdeAhora = mas(ahora(), -Math.round(horas * consumido))
+  d.aceptadaEn = desdeAhora > tarea.fechaCreacion ? desdeAhora : mas(tarea.fechaCreacion, 1)
+  d.eventos.push({ fecha: d.aceptadaEn, titulo: 'Aceptación de la agencia → Inicio', detalle: `${nombreUsuario(tarea.responsable)} acepta. Comienza el SLA.`, tipo: 'principal' })
+  const versiones = ['en_revision', 'finalizado'].includes(tarea.estado) ? Math.max(tarea.ronda, 1) : tarea.estado === 'correccion' ? Math.max(tarea.ronda - 1, 1) : 0
+  for (let v = 1; v <= versiones; v += 1) {
+    const fecha = mas(d.aceptadaEn, Math.round((horas * Math.min(consumido, 1) * v) / (versiones + 0.5)))
+    d.entregas.push({ version: v, ronda: v, archivo: `${tarea.id}_v${v}.mp4`, tipo: 'MP4', tamano: `${40 + v * 6} MB`, fecha, descripcion: v === 1 ? 'Primera propuesta' : `Ajustes de la ronda ${v - 1}`, autor: tarea.responsable })
+    d.eventos.push({ fecha, titulo: `Entrega v${v} → En revisión`, detalle: `Ronda de ajuste ${v} · ${tarea.id}_v${v}.mp4`, tipo: 'principal' })
+  }
+  if (tarea.estado === 'finalizado') d.corteSla = d.entregas.at(-1)?.fecha ?? null
 }
 const registrar = (tarea, evento) => detalleDe(tarea).eventos.push({ fecha: ahora(), tipo: 'principal', ...evento })
 
