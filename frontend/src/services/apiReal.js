@@ -101,6 +101,7 @@ const usuarioDe = (u) => ({
   activo: u.activo,
   ultimoAcceso: local(u.ultimo_acceso),
   coordinacion: false,
+  debeCambiarClave: Boolean(u.debe_cambiar_password),
 })
 
 const tipoDe = (t) => ({
@@ -260,6 +261,20 @@ export async function usuarioActual() {
   const { data } = await get('/auth/me')
   yo = usuarioDe(data)
   return yo
+}
+
+// Cambia la contraseña propia (pide la actual). Quita la marca de contraseña temporal.
+export const cambiarContrasena = conErrores(async (actual, nueva) => {
+  await post('/auth/cambiar-password', { actual, nueva })
+  if (yo) yo = { ...yo, debeCambiarClave: false }
+  return yo
+}, {})
+
+// El administrador genera una contraseña temporal para otra cuenta; se muestra una sola vez.
+export async function restablecerContrasena(id) {
+  const { data } = await post(`/usuarios/${id}/restablecer-password`)
+  cacheUsuarios = null
+  return data.password_temporal
 }
 
 export async function cerrarSesion() {

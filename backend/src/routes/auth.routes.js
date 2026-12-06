@@ -7,7 +7,8 @@ const { verificarToken, revocarToken } = require('../middleware/auth.middleware'
 const router = express.Router();
 
 const CAMPOS_USUARIO = `u.id, u.nombre, u.email, u.rol, u.cargo, u.area, u.area_id,
-       a.nombre AS area_nombre, a.prefijo AS area_prefijo, u.activo, u.ultimo_acceso`;
+       a.nombre AS area_nombre, a.prefijo AS area_prefijo, u.activo, u.ultimo_acceso,
+       u.debe_cambiar_password`;
 
 // 1. POST /api/v1/auth/login (Público)
 router.post('/login', async (req, res) => {
@@ -67,6 +68,29 @@ router.get('/me', verificarToken, async (req, res) => {
       [req.user.id]
     );
     res.json({ ok: true, data: rows[0] });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// 56. POST /api/v1/auth/cambiar-password (Todos) · cambia la contraseña propia con la actual
+router.post('/cambiar-password', verificarToken, async (req, res) => {
+  try {
+    const { actual, nueva } = req.body;
+    const errores = {};
+    if (!actual) errores.actual = 'Escribe tu contraseña actual.';
+    if (!nueva || String(nueva).length < 8) errores.nueva = 'La nueva contraseña debe tener al menos 8 caracteres.';
+    else if (nueva === actual) errores.nueva = 'La nueva contraseña debe ser distinta de la actual.';
+    if (Object.keys(errores).length) return res.status(400).json({ ok: false, error: 'Revisa los campos marcados', errores });
+
+    const { rows } = await db.query('SELECT password_hash FROM usuario WHERE id = $1', [req.user.id]);
+    if (!rows.length || !(await bcrypt.compare(actual, rows[0].password_hash))) {
+      return res.status(400).json({ ok: false, error: 'Revisa los campos marcados', errores: { actual: 'La contraseña actual no es correcta.' } });
+    }
+
+    const hash = await bcrypt.hash(nueva, 10);
+    await db.query('UPDATE usuario SET password_hash = $1, debe_cambiar_password = false WHERE id = $2', [hash, req.user.id]);
+    res.json({ ok: true, mensaje: 'Contraseña actualizada' });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }

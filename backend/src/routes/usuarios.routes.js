@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const db = require('../config/db');
 const { verificarToken, permitirRoles, enmascararNombre } = require('../middleware/auth.middleware');
@@ -15,7 +16,8 @@ const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const SELECT_USUARIO = `
   SELECT u.id, u.nombre, u.email, u.rol, u.cargo, u.area, u.area_id,
-         a.nombre AS area_nombre, a.prefijo AS area_prefijo, u.activo, u.ultimo_acceso
+         a.nombre AS area_nombre, a.prefijo AS area_prefijo, u.activo, u.ultimo_acceso,
+         u.debe_cambiar_password
   FROM usuario u
   LEFT JOIN area a ON a.id = u.area_id`;
 
@@ -105,8 +107,8 @@ router.post('/', async (req, res) => {
     const password_hash = await bcrypt.hash(password, 10);
     const conArea = area; // obligatoria para REV y SOL, opcional para los demás
     const { rows } = await db.query(
-      `INSERT INTO usuario (nombre, email, password_hash, rol, cargo, area, area_id, activo)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, true)
+      `INSERT INTO usuario (nombre, email, password_hash, rol, cargo, area, area_id, activo, debe_cambiar_password)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, true, true)
        RETURNING id`,
       [String(nombre).trim(), correo, password_hash, rol, cargo, conArea?.nombre ?? null, conArea?.id ?? null]
     );
@@ -176,13 +178,36 @@ router.patch('/:id', async (req, res) => {
            activo        = COALESCE($4, activo),
            area_id       = $5,
            area          = CASE WHEN $8 THEN (SELECT nombre FROM area WHERE id = $5) ELSE area END,
-           password_hash = COALESCE($6, password_hash)
+           password_hash = COALESCE($6, password_hash),
+           debe_cambiar_password = CASE WHEN $6::text IS NULL THEN debe_cambiar_password ELSE NOT $10 END
        WHERE id = $7`,
-      [nombre ?? null, rolFinal, cargo ?? null, activo ?? null, areaIdFinal, password_hash, req.params.id, cambiaArea, correo]
+      [nombre ?? null, rolFinal, cargo ?? null, activo ?? null, areaIdFinal, password_hash, req.params.id, cambiaArea, correo, esPropio]
     );
 
     const { rows } = await db.query(`${SELECT_USUARIO} WHERE u.id = $1`, [req.params.id]);
     res.json({ ok: true, data: rows[0] });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// 57. POST /api/v1/usuarios/:id/restablecer-password (ADM) · genera una contraseña temporal,
+// la devuelve una sola vez y obliga a la persona a cambiarla al ingresar
+const LETRAS_CLAVE = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+router.post('/:id/restablecer-password', async (req, res) => {
+  try {
+    if (req.params.id === req.user.id) {
+      return res.status(400).json({ ok: false, error: 'Para tu propia cuenta usa «Cambiar mi contraseña»' });
+    }
+    let temporal = '';
+    for (let i = 0; i < 10; i++) temporal += LETRAS_CLAVE[crypto.randomInt(LETRAS_CLAVE.length)];
+    const hash = await bcrypt.hash(temporal, 10);
+    const { rowCount } = await db.query(
+      'UPDATE usuario SET password_hash = $1, debe_cambiar_password = true WHERE id = $2',
+      [hash, req.params.id]
+    );
+    if (rowCount === 0) return res.status(404).json({ ok: false, error: 'Usuario no encontrado' });
+    res.json({ ok: true, data: { password_temporal: temporal } });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }

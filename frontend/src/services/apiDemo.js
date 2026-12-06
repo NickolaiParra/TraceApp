@@ -570,6 +570,21 @@ export async function cambiarEstadoUsuario(id, activo, adminId) {
   return copia(u)
 }
 
+// Contraseñas en modo demostración: todas las cuentas usan la clave de prueba.
+export async function cambiarContrasena(actual, nueva) {
+  await espera(400)
+  const errores = {}
+  if (actual !== datos.CLAVE_PRUEBA) errores.actual = 'La contraseña actual no es correcta.'
+  if (!nueva || nueva.length < 8) errores.nueva = 'La nueva contraseña debe tener al menos 8 caracteres.'
+  if (Object.keys(errores).length) throw Object.assign(new ErrorApi('validacion', 'Revisa los campos marcados'), { errores })
+  return null
+}
+
+export async function restablecerContrasena() {
+  await espera(400)
+  return datos.CLAVE_PRUEBA
+}
+
 // Áreas con el número de usuarios y de tareas (el prefijo no se cambia si el área ya tiene tareas).
 export async function listarAreasAdmin() {
   await espera(200)

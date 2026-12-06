@@ -7,6 +7,7 @@ const TRAZOS = {
   solicitudes: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
   campana: <><path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15L6 16z" /><path d="M10 20a2 2 0 004 0" /></>,
   salir: <><path d="M10 4H5v16h5" /><path d="M14 8l4 4-4 4M18 12H9" /></>,
+  candado: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></>,
   ojo: <><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
   ojoTachado: <><path d="M4 4l16 16" /><path d="M10.6 6.1A10 10 0 0112 5.5C18.5 5.5 22 12 22 12a17 17 0 01-3.2 3.9M6.6 7.3C3.7 9 2 12 2 12s3.5 6.5 10 6.5c1.5 0 2.8-.3 4-.9" /><path d="M9.9 9.9a3 3 0 004.2 4.2" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,

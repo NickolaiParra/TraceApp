@@ -85,6 +85,6 @@ migrar()
   .catch((error) => console.error('No se pudieron aplicar las migraciones:', error.message))
   .finally(() => {
     app.listen(PORT, () => {
-      console.log(`Servidor TraceApp (55 endpoints) corriendo en http://localhost:${PORT}`);
+      console.log(`Servidor TraceApp (57 endpoints) corriendo en http://localhost:${PORT}`);
     });
   });

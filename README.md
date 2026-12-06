@@ -50,7 +50,7 @@ Una tarea también puede terminar como `rechazada` (la agencia la devuelve antes
 | Capa | Tecnología |
 |---|---|
 | Frontend | SPA en React, con componentes organizados en átomos, organismos y vistas por rol |
-| Backend | Node.js con Express (API REST bajo `/api/v1`, 55 endpoints) |
+| Backend | Node.js con Express (API REST bajo `/api/v1`, 57 endpoints) |
 | Base de datos | PostgreSQL alojada en Neon, con claves UUID, tipos ENUM propios y bitácora de eventos |
 | Archivos | URLs prefirmadas: disco local en desarrollo o cualquier servicio compatible con S3 (MinIO, R2, AWS S3) |
 | Despliegue | Railway: API y frontend como dos servicios, volumen para archivos y TLS automático (ver [Despliegue en Railway](#despliegue-en-railway-paso-a-paso)) |
@@ -99,12 +99,12 @@ Reglas operativas relevantes en la base y el backend:
 
 ## Endpoints (API REST bajo `/api/v1`)
 
-La API expone 55 endpoints bajo el prefijo `/api/v1` (además de `GET /health`). Todos exigen `Authorization: Bearer <token>` salvo el inicio de sesión. Roles: `ADM` Administrador Allianz, `AGE` Agencia, `REV` Jefe de área (revisor), `SOL` Solicitante.
+La API expone 57 endpoints bajo el prefijo `/api/v1` (además de `GET /health`). Todos exigen `Authorization: Bearer <token>` salvo el inicio de sesión. Roles: `ADM` Administrador Allianz, `AGE` Agencia, `REV` Jefe de área (revisor), `SOL` Solicitante.
 
 | Módulo | Endpoints |
 |---|---|
-| Sesión (3) | `POST /auth/login` · `GET /auth/me` · `POST /auth/logout` |
-| Usuarios (4) | `GET /usuarios?rol&activo&area_id` (todos los roles, datos reducidos fuera del ADM) · `POST /usuarios` · `PATCH /usuarios/:id` · `PATCH /usuarios/:id/estado` |
+| Sesión (4) | `POST /auth/login` · `GET /auth/me` · `POST /auth/logout` · `POST /auth/cambiar-password` |
+| Usuarios (5) | `GET /usuarios?rol&activo&area_id` (todos los roles, datos reducidos fuera del ADM) · `POST /usuarios` · `PATCH /usuarios/:id` · `PATCH /usuarios/:id/estado` · `POST /usuarios/:id/restablecer-password` (ADM) |
 | Áreas (4) | `GET /areas` (`?todas=true` para ADM) · `POST /areas` · `PATCH /areas/:id` · `PATCH /areas/:id/estado` |
 | Tipos de entregable (4) | `GET /tipos-entregable` (`?activos=true`) · `POST /tipos-entregable` · `PATCH /tipos-entregable/:id` · `PATCH /tipos-entregable/:id/estado` |
 | Proyectos (4) | `GET /proyectos` · `GET /proyectos/:id` · `POST /proyectos` · `PATCH /proyectos/:id` |
@@ -123,6 +123,7 @@ Reglas que aplica el servidor:
 - El prefijo de un área y el nombre de un tipo de entregable no se pueden cambiar cuando ya tienen tareas. Nadie puede cambiar su propio rol ni desactivar su propia cuenta.
 - Al aceptar, la tarea pasa a `inicio` y arranca el SLA; la agencia la mueve a `en_proceso` al iniciar la producción. Cada acción del flujo genera las notificaciones de quien debe actuar.
 - El historial lo consultan todos los roles: la agencia no ve notas internas ni envíos a revisores, y el solicitante tampoco ve el chat.
+- Las cuentas nuevas y las que tienen la contraseña restablecida por el administrador quedan marcadas con `debe_cambiar_password`: al ingresar, la persona debe elegir una contraseña propia. Cada usuario puede cambiar la suya desde el menú.
 - Los errores de validación responden `400` con `errores` por campo, por ejemplo `{ ok: false, error: "Revisa los campos marcados", errores: { prefijo: "…" } }`.
 
 ## Despliegue en Railway (paso a paso)

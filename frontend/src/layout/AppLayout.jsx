@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo'
 import Icono from '../components/Icono'
@@ -6,6 +6,7 @@ import { Avatar } from '../components/Etiquetas'
 import { useSesion } from '../auth/SesionContext'
 import { ROLES } from '../data/catalogos'
 import { NotificacionesProvider } from './Notificaciones'
+import ModalCambiarClave from '../components/usuarios/ModalCambiarClave'
 import './layout.css'
 
 function Menu({ rol, alNavegar }) {
@@ -29,7 +30,7 @@ function Menu({ rol, alNavegar }) {
   )
 }
 
-function Usuario({ usuario, alSalir }) {
+function Usuario({ usuario, alSalir, alCambiarClave }) {
   return (
     <div className="menu__usuario">
       <div className="menu__persona">
@@ -39,6 +40,10 @@ function Usuario({ usuario, alSalir }) {
           <p className="menu__cargo">{usuario.cargo}{usuario.area && usuario.rol === 'solicitante' ? ` · ${usuario.area}` : ''}</p>
         </div>
       </div>
+      <button type="button" className="menu__salir" onClick={alCambiarClave}>
+        <Icono nombre="candado" tamano={18} />
+        Cambiar mi contraseña
+      </button>
       <button type="button" className="menu__salir" onClick={alSalir}>
         <Icono nombre="salir" tamano={18} />
         Cerrar sesión
@@ -48,10 +53,14 @@ function Usuario({ usuario, alSalir }) {
 }
 
 export default function AppLayout() {
-  const { usuario, salir } = useSesion()
+  const { usuario, salir, claveCambiada } = useSesion()
   const navegar = useNavigate()
   const ubicacion = useLocation()
   const [abierto, setAbierto] = useState(false)
+  // Con una contraseña temporal, el cambio es obligatorio antes de usar el sistema.
+  const [modalClave, setModalClave] = useState(usuario.debeCambiarClave ? 'obligatorio' : null)
+  const cerrarModalClave = useCallback(() => setModalClave(null), [])
+  const abrirModalClave = () => { setAbierto(false); setModalClave('opcional') }
 
   useEffect(() => { setAbierto(false) }, [ubicacion.pathname])
   useEffect(() => {
@@ -72,7 +81,7 @@ export default function AppLayout() {
       <aside className="app__menu">
         <div className="app__logo"><Logo /></div>
         <Menu rol={usuario.rol} />
-        <Usuario usuario={usuario} alSalir={alSalir} />
+        <Usuario usuario={usuario} alSalir={alSalir} alCambiarClave={abrirModalClave} />
       </aside>
 
       <header className="app__barra-movil">
@@ -93,7 +102,7 @@ export default function AppLayout() {
         <div className="app__cortina" onClick={() => setAbierto(false)}>
           <div id="menu-movil" className="app__menu-movil" onClick={(e) => e.stopPropagation()}>
             <Menu rol={usuario.rol} alNavegar={() => setAbierto(false)} />
-            <Usuario usuario={usuario} alSalir={alSalir} />
+            <Usuario usuario={usuario} alSalir={alSalir} alCambiarClave={abrirModalClave} />
           </div>
         </div>
       )}
@@ -101,6 +110,11 @@ export default function AppLayout() {
       <main className="app__contenido">
         <Outlet />
       </main>
+
+      {modalClave && (
+        <ModalCambiarClave obligatorio={modalClave === 'obligatorio'} alCerrar={cerrarModalClave}
+          alCambiar={claveCambiada} alSalir={alSalir} />
+      )}
     </div>
     </NotificacionesProvider>
   )
