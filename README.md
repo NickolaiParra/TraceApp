@@ -125,6 +125,19 @@ Reglas que aplica el servidor:
 - El historial lo consultan todos los roles: la agencia no ve notas internas ni envíos a revisores, y el solicitante tampoco ve el chat.
 - Los errores de validación responden `400` con `errores` por campo, por ejemplo `{ ok: false, error: "Revisa los campos marcados", errores: { prefijo: "…" } }`.
 
+## Despliegue en Railway
+
+El proyecto se despliega como dos servicios del mismo repositorio, cada uno con su archivo de configuración:
+
+| Servicio | Root Directory | Config file path | Qué corre |
+|---|---|---|---|
+| API | `/backend` | `/backend/railway.json` | `npm start` (aplica las migraciones y arranca Express) · health check en `/api/v1/health` |
+| Frontend | `/frontend` | `/frontend/railway.json` | `npm run build` y luego `npm start`, que sirve `dist/` con `serve` (con redirección de rutas de la SPA) |
+
+Variables de la API: `DATABASE_URL` (Neon), `JWT_SECRET`, `CORS_ORIGIN` (URL pública del frontend) y `STORAGE_DIR=/data/uploads` con un volumen montado en `/data` para que los archivos no se pierdan al redesplegar. `PUBLIC_API_URL` se toma sola del dominio del servicio. Como alternativa al volumen, `STORAGE_DRIVER=s3` con Cloudflare R2 o S3 (ver `backend/.env.example`).
+
+Variables del frontend: `VITE_API_URL=https://<dominio-de-la-api>/api/v1` y `VITE_DATOS_DEMO=false`. Se leen al compilar, así que un cambio requiere redesplegar el frontend.
+
 ## Estructura del repositorio
 
 ```
