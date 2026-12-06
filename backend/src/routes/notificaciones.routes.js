@@ -1,0 +1,48 @@
+const express = require('express');
+const db = require('../config/db');
+const { verificarToken } = require('../middleware/auth.middleware');
+
+const router = express.Router();
+router.use(verificarToken);
+
+// 38. GET /api/v1/notificaciones (Todos)
+router.get('/', async (req, res) => {
+  try {
+    const { rows } = await db.query(
+      `SELECT *
+       FROM notificacion
+       WHERE usuario_id = $1
+       ORDER BY leida ASC, created_at DESC
+       LIMIT 50`,
+      [req.user.id]
+    );
+
+    const no_leidas = rows.filter((n) => !n.leida).length;
+    res.json({ ok: true, no_leidas, data: rows });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// 39. PATCH /api/v1/notificaciones/:id/leer (Todos)
+router.patch('/:id/leer', async (req, res) => {
+  try {
+    const { rows } = await db.query(
+      `UPDATE notificacion
+       SET leida = true
+       WHERE id = $1 AND usuario_id = $2
+       RETURNING *`,
+      [req.params.id, req.user.id]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Notificación no encontrada' });
+    }
+
+    res.json({ ok: true, data: rows[0] });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+module.exports = router;
