@@ -5,7 +5,7 @@ import CabeceraTarea from '../../components/detalle/CabeceraTarea'
 import { BotonDescarga } from '../../components/detalle/BriefArchivos'
 import { LineaTiempo } from '../../components/detalle/Seguimiento'
 import { useSesion } from '../../auth/SesionContext'
-import { contarNoLeidas, listarAreas, obtenerSolicitud } from '../../services/api'
+import { listarAreas, obtenerSolicitud } from '../../services/api'
 import { ESTADOS } from '../../data/catalogos'
 import { ahora, fechaCorta, fechaHora } from '../../utils'
 import { descargaDisponible } from './MisSolicitudes'
@@ -20,12 +20,10 @@ export default function DetalleSolicitud() {
   const [tarea, setTarea] = useState(null)
   const [error, setError] = useState('')
   const [areas, setAreas] = useState([])
-  const [sinLeer, setSinLeer] = useState(0)
 
   useEffect(() => {
     obtenerSolicitud(id, usuario.area).then(setTarea).catch((e) => setError(e.message))
     listarAreas().then(setAreas)
-    contarNoLeidas(usuario.rol).then(setSinLeer)
   }, [id, usuario.area, usuario.rol])
 
   if (error) {
@@ -54,7 +52,7 @@ export default function DetalleSolicitud() {
   return (
     <>
       <CabeceraTarea tarea={tarea} areaNombre={areaNombre} base={`/solicitante/tareas/${tarea.id}`} volverA="/solicitante/solicitudes"
-        textoVolver="Volver a mis solicitudes" inicio="/solicitante/solicitudes" textoInicio="Mis solicitudes" sinLeer={sinLeer} sinPestanas />
+        textoVolver="Volver a mis solicitudes" inicio="/solicitante/solicitudes" textoInicio="Mis solicitudes" sinPestanas />
       <div className="detalle-panel detalle-columnas">
         <div className="detalle-columnas__principal">
           <section className="tarjeta" aria-labelledby="info-general">

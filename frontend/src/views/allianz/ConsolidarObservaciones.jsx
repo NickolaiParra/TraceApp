@@ -8,7 +8,7 @@ import CabeceraTarea from '../../components/detalle/CabeceraTarea'
 import { useSesion } from '../../auth/SesionContext'
 import { CAUSAS_AJUSTE, NOMBRE_AGENCIA } from '../../data/catalogos'
 import {
-  contarNoLeidas, guardarBorradorAjustes, listarAreas, listarTiposEntregable, listarUsuarios, obtenerTarea, solicitarAjustes,
+  guardarBorradorAjustes, listarAreas, listarTiposEntregable, listarUsuarios, obtenerTarea, solicitarAjustes,
 } from '../../services/api'
 import { ahora, fechaCorta, fechaHora, horasEntre } from '../../utils'
 import './tablero.css'
@@ -38,7 +38,6 @@ export default function ConsolidarObservaciones() {
   const [usuarios, setUsuarios] = useState([])
   const [areas, setAreas] = useState([])
   const [tipos, setTipos] = useState([])
-  const [sinLeer, setSinLeer] = useState(0)
   const [causa, setCausa] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [adjuntos, setAdjuntos] = useState([])
@@ -58,7 +57,6 @@ export default function ConsolidarObservaciones() {
     listarUsuarios().then(setUsuarios)
     listarAreas().then(setAreas)
     listarTiposEntregable().then(setTipos)
-    contarNoLeidas(usuario.rol).then(setSinLeer)
   }, [id, usuario.rol])
 
   const observaciones = useMemo(() => (mensaje.match(/^\s*\d+[.)]/gm) ?? []).length || (mensaje.trim() ? 1 : 0), [mensaje])
@@ -82,7 +80,7 @@ export default function ConsolidarObservaciones() {
   if (!disponible && !enviada) {
     return (
       <>
-        <CabeceraTarea tarea={tarea} areaNombre={areaNombre} base={base} volverA={base} textoVolver="Volver al detalle" sinLeer={sinLeer} seccion="Consolidar observaciones" />
+        <CabeceraTarea tarea={tarea} areaNombre={areaNombre} base={base} volverA={base} textoVolver="Volver al detalle" seccion="Consolidar observaciones" />
         <div className="vacio vacio--tablero">
           <strong>No hay una entrega en revisión</strong>
           <p>Los ajustes se consolidan sobre la entrega vigente cuando la tarea está En revisión.</p>
@@ -127,7 +125,7 @@ export default function ConsolidarObservaciones() {
 
   return (
     <>
-      <CabeceraTarea tarea={tarea} areaNombre={areaNombre} base={base} volverA={base} textoVolver="Volver al detalle" sinLeer={sinLeer} seccion="Consolidar observaciones" />
+      <CabeceraTarea tarea={tarea} areaNombre={areaNombre} base={base} volverA={base} textoVolver="Volver al detalle" seccion="Consolidar observaciones" />
 
       <div className="consolidar">
         <div className="consolidar__titulo">

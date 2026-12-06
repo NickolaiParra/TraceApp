@@ -16,7 +16,7 @@ import ModalCambiarPrioridad from '../../components/tablero/ModalCambiarPriorida
 import ModalCancelarTarea from '../../components/tablero/ModalCancelarTarea'
 import { useSesion } from '../../auth/SesionContext'
 import {
-  agregarNotaInterna, contarNoLeidas, enviarMensaje, listarAreas, listarJefesArea, listarResponsablesAgencia,
+  agregarNotaInterna, enviarMensaje, listarAreas, listarJefesArea, listarResponsablesAgencia,
   listarTiposEntregable, listarUsuarios, obtenerTarea,
 } from '../../services/api'
 import { ahora, fechaHora } from '../../utils'
@@ -36,7 +36,6 @@ export default function DetalleTareaAllianz() {
   const [tipos, setTipos] = useState([])
   const [jefes, setJefes] = useState([])
   const [responsables, setResponsables] = useState([])
-  const [sinLeer, setSinLeer] = useState(0)
   const [comentarioCierre, setComentarioCierre] = useState('')
   const [modal, setModal] = useState(null)
   const base = `/allianz/tareas/${id}`
@@ -49,7 +48,6 @@ export default function DetalleTareaAllianz() {
     listarTiposEntregable().then(setTipos)
     listarJefesArea().then(setJefes)
     listarResponsablesAgencia().then(setResponsables)
-    contarNoLeidas(usuario.rol).then(setSinLeer)
   }, [recargar, usuario.rol])
 
   const cerrar = useCallback(() => setModal(null), [])
@@ -180,7 +178,7 @@ export default function DetalleTareaAllianz() {
 
   return (
     <>
-      <CabeceraTarea tarea={tarea} areaNombre={areaNombre} base={base} volverA="/allianz/tablero" sinLeer={sinLeer} opciones={opciones} />
+      <CabeceraTarea tarea={tarea} areaNombre={areaNombre} base={base} volverA="/allianz/tablero" opciones={opciones} />
       <div className="detalle-panel">{contenido}</div>
       <Pie izquierda="Allianz · Seguimiento de producción audiovisual" derecha={`Actualizado: ${fechaHora(ahora())}`} />
 

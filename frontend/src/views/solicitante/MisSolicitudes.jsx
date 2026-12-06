@@ -4,7 +4,7 @@ import Encabezado, { Pie } from '../../layout/Encabezado'
 import { EtiquetaEstado } from '../../components/Etiquetas'
 import { useSesion } from '../../auth/SesionContext'
 import useEsMovil from '../../hooks/useEsMovil'
-import { contarNoLeidas, listarAreas, listarSolicitudes } from '../../services/api'
+import { listarAreas, listarSolicitudes } from '../../services/api'
 import { ESTADOS } from '../../data/catalogos'
 import { ahora, fecha, fechaHora } from '../../utils'
 import '../allianz/tablero.css'
@@ -23,7 +23,6 @@ export default function MisSolicitudes() {
   const esMovil = useEsMovil()
   const [tareas, setTareas] = useState(null)
   const [areas, setAreas] = useState([])
-  const [sinLeer, setSinLeer] = useState(0)
   const [pestana, setPestana] = useState('todas')
   const [filtros, setFiltros] = useState(FILTROS)
   const [verFiltros, setVerFiltros] = useState(false)
@@ -31,7 +30,6 @@ export default function MisSolicitudes() {
   useEffect(() => {
     listarSolicitudes(usuario.area).then(setTareas)
     listarAreas().then(setAreas)
-    contarNoLeidas(usuario.rol).then(setSinLeer)
   }, [usuario.area, usuario.rol])
 
   const area = areas.find((a) => a.prefijo === usuario.area)?.nombre ?? usuario.area
@@ -95,7 +93,7 @@ export default function MisSolicitudes() {
 
   return (
     <>
-      <Encabezado titulo={`Solicitudes de ${area}`} subtitulo={`Solo ves las tareas de tu área (${usuario.area})`} sinLeer={sinLeer} />
+      <Encabezado titulo={`Solicitudes de ${area}`} subtitulo={`Solo ves las tareas de tu área (${usuario.area})`} />
 
       <div className="indicadores">
         {indicadores.map(([texto, valor, tono]) => (

@@ -81,9 +81,12 @@ vista("V-02", "Panel de notificaciones", "Todos", "Panel lateral",
       "Mostrar los avisos del usuario sin salir de la vista en la que está.",
       "Se abre desde la campana del encabezado (con contador de no leídas). Encabezado con «N sin leer» y «Marcar todas "
       "como leídas». Cada aviso tiene punto de no leído, título, descripción y antigüedad (p. ej. nueva ronda de ajuste, "
-      "entrega por aprobar, prioridad actualizada, comentario nuevo). El contenido cambia según el rol.",
-      "Abrir aviso, marcar todas como leídas, cerrar panel.",
-      "Con avisos sin leer · Todas leídas. En móvil se muestra como popover.",
+      "entrega por aprobar, prioridad actualizada, comentario nuevo). El contenido cambia según el rol: cada rol recibe los "
+      "avisos de sus tareas (el Jefe de área solo las que le envían y el Solicitante solo las de su área). Los avisos se generan "
+      "con las acciones de la plataforma (crear, aceptar o rechazar, entregar, ajustes, revisión, aprobar, cancelar, mensajes).",
+      "Abrir aviso (lo marca como leído y lleva al detalle de la tarea; los de conversación abren Comunicación), marcar todas "
+      "como leídas, cerrar panel (botón, Escape o clic fuera).",
+      "Con avisos sin leer (fondo azul claro y punto) · Todas leídas (mensaje «Estás al día») · Sin avisos. En móvil se muestra como popover a pantalla completa.",
       "HU-12, HU-23, HU-28",
       "Allianz / Notificaciones (+ Leídas), Agencia / Notificaciones (+ Leídas), Jefe de área / Notificaciones (+ Leídas), "
       "Solicitante / Notificaciones (+ Leídas), Popover - Notificaciones (Mobile), Popover - Notificaciones todo leido (Mobile)")
@@ -158,12 +161,17 @@ vista("V-09", "Métricas (Allianz)", "Administrador Allianz", "Vista",
       "HU-29, HU-30, HU-31, HU-32, HU-33",
       "Allianz / Métricas, Allianz / Métricas / Exportar, Allianz / Métricas / Exportación lista, Allianz / Métricas - Mobile")
 vista("V-10", "Usuarios", "Administrador Allianz", "Vista",
-      "Administrar las cuentas y los accesos.",
-      "Buscador por nombre o correo, filtros Rol, Área y Estado, botón «+ Nuevo usuario». Tabla con Usuario (iniciales, nombre "
-      "y correo), Rol (etiqueta de color: Administrador Allianz, Agencia, Jefe de área, Solicitante), Área (prefijo), Estado "
-      "(Activo / Desactivado), Último acceso y Acciones. Nota al pie: el área se asigna al crear la cuenta y al desactivar "
-      "un usuario pierde el acceso de inmediato.",
-      "Nuevo usuario, Editar, Desactivar.", "Usuarios activos y desactivados.",
+      "Administrar las cuentas, las áreas y los tipos de entregable.",
+      "Tres pestañas con su contador. <b>Usuarios</b>: buscador por nombre o correo, filtros Rol, Área y Estado, botón «+ Nuevo usuario». "
+      "Tabla con Usuario (iniciales, nombre y correo), Rol (etiqueta de color: Administrador Allianz, Agencia, Jefe de área, "
+      "Solicitante), Área (prefijo y nombre), Estado (Activo / Desactivado), Último acceso y Acciones. <b>Áreas</b>: prefijo, nombre, "
+      "usuarios activos, tareas y estado; el prefijo (2 a 3 letras mayúsculas, único) forma el ID de las tareas y no se puede "
+      "cambiar si el área ya tiene tareas. <b>Tipos de entregable</b>: nombre, plazo de entrega, plazo por ronda de ajuste, máximo "
+      "de rondas, tareas y estado; los plazos se usan para el SLA. Nota al pie de cada pestaña con sus reglas. Nada se borra: "
+      "usuarios, áreas y tipos se desactivan (borrado lógico) y lo desactivado deja de aparecer al crear tareas.",
+      "Nuevo usuario, área o tipo; Editar; Desactivar (con confirmación); Reactivar (directo).",
+      "Activos y desactivados (fila atenuada). Un usuario desactivado ve el aviso «Cuenta desactivada» al ingresar. "
+      "El administrador no puede desactivarse ni cambiar su propio rol.",
       "HU-34", "Allianz / Usuarios, Allianz / Usuarios - Mobile")
 
 # Agencia
@@ -269,7 +277,7 @@ MOV = {
     "V-07": "Chat a ancho completo; notas privadas y documentos adjuntos en secciones plegables debajo.",
     "V-08": "Resumen, solicitud consolidada, adjuntos y vista previa en una sola columna; botones apilados al final.",
     "V-09": "Filtros desplegables; indicadores en cuadrícula de dos columnas y gráficos apilados.",
-    "V-10": "La tabla pasa a tarjetas por usuario con rol, área, estado y acciones.",
+    "V-10": "Pestañas con desplazamiento horizontal; las tablas pasan a tarjetas (usuario, área o tipo) con sus etiquetas y acciones; los filtros se abren en un panel.",
     "V-11": "Igual que el tablero de Allianz en móvil, sin el botón Nueva tarea.",
     "V-12": "Tarjetas de aceptación o de estado de la tarea primero, luego Información general y Tiempo SLA.",
     "V-13": "La carga de archivos queda arriba del historial de entregables, en una sola columna.",
@@ -326,6 +334,20 @@ M = [
      "Tarea seleccionada, aviso de que la tarea no se borra (borrado lógico: queda en estado Cancelada con el usuario, la fecha "
      "y el motivo, sale del tablero, la agencia deja de verla y el SLA se detiene) y motivo obligatorio. Botones Volver y "
      "Cancelar tarea. Las tareas canceladas se consultan con el filtro de estado «Cancelada».", "HU-24"),
+    ("M-17", "Nuevo usuario / Editar usuario", "Administrador Allianz", "Usuarios",
+     "Nombre completo, correo corporativo (único: si ya existe se marca el error), rol, área (obligatoria para Jefe de área y "
+     "Solicitante; no aplica a los demás roles), cargo opcional y, para la agencia, la casilla de coordinación. Al crear, aviso "
+     "con la contraseña temporal TraceApp2026. Botones Cancelar y Crear usuario / Guardar cambios, con confirmación de éxito.", "HU-34"),
+    ("M-18", "Desactivar", "Administrador Allianz", "Usuarios · Áreas · Tipos de entregable",
+     "Confirmación común para usuarios, áreas y tipos: elemento seleccionado, consecuencias (el usuario pierde el acceso de "
+     "inmediato; el área o el tipo dejan de aparecer al crear tareas) y aviso de que no se borra ningún dato. Botones Cancelar "
+     "y Desactivar. Reactivar no abre ventana: se hace directo desde la lista.", "HU-34"),
+    ("M-19", "Nueva área / Editar área", "Administrador Allianz", "Usuarios · Áreas",
+     "Nombre del área y prefijo de 2 a 3 letras mayúsculas, único entre todas las áreas, con la vista previa del ID de la próxima "
+     "tarea. El prefijo queda bloqueado si el área ya tiene tareas.", "HU-01, HU-34"),
+    ("M-20", "Nuevo tipo de entregable / Editar tipo", "Administrador Allianz", "Usuarios · Tipos de entregable",
+     "Nombre (bloqueado si ya hay tareas del tipo), plazo de entrega en horas, plazo por ronda de ajuste en horas y máximo de "
+     "rondas, con su equivalencia en días. Estos plazos definen el SLA de las tareas del tipo.", "HU-01, HU-34"),
 ]
 
 MOVIL = [
@@ -335,7 +357,7 @@ MOVIL = [
     "<b>Distribución</b>: los bloques en varias columnas pasan a una sola columna con desplazamiento vertical; filtros y "
     "pestañas usan desplazamiento horizontal.",
     "<b>Tablas</b>: las tablas (Usuarios, Bandeja de revisión, Mis solicitudes) pasan a tarjetas apiladas.",
-    "<b>Ventanas emergentes</b>: las 16 ventanas (modales, confirmaciones y menús) tienen versión compacta con botones apilados.",
+    "<b>Ventanas emergentes</b>: las 20 ventanas (modales, confirmaciones y menús) tienen versión compacta con botones apilados.",
     "<b>Notificaciones</b>: el panel lateral pasa a popover a pantalla completa.",
 ]
 
@@ -431,7 +453,7 @@ def main(out):
         "indican las historias de usuario (HU) con las que se relaciona y los frames de Figma que la representan.", body))
     s.append(Paragraph(
         "TraceApp tiene <b>22 vistas</b> (las pestañas del detalle de tarea se cuentan por separado porque cada una es un "
-        "frame propio) y <b>16 ventanas emergentes</b> (modales, confirmaciones y menús). Todas, para los cuatro roles, tienen "
+        "frame propio) y <b>20 ventanas emergentes</b> (modales, confirmaciones y menús). Todas, para los cuatro roles, tienen "
         "versión de escritorio (1440 px) y versión móvil (390 px). Cuando una vista o ventana tiene capturas de la "
         "aplicación, se muestran debajo de su ficha.", body))
 

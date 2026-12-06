@@ -5,10 +5,12 @@ import CampoTexto from '../CampoTexto'
 import { EtiquetaEstado, EtiquetaPrioridad } from '../Etiquetas'
 import SelectorPrioridad from './SelectorPrioridad'
 import { cambiarPrioridad } from '../../services/api'
+import { useSesion } from '../../auth/SesionContext'
 import { fecha } from '../../utils'
 
 // M-04 · Cambiar prioridad
 export default function ModalCambiarPrioridad({ tarea, alCerrar, alGuardar }) {
+  const { usuario } = useSesion()
   const [prioridad, setPrioridad] = useState(tarea.prioridad)
   const [motivo, setMotivo] = useState('')
   const [guardando, setGuardando] = useState(false)
@@ -18,7 +20,7 @@ export default function ModalCambiarPrioridad({ tarea, alCerrar, alGuardar }) {
   const guardar = async () => {
     setGuardando(true)
     try {
-      alGuardar(await cambiarPrioridad(tarea.id, prioridad, motivo))
+      alGuardar(await cambiarPrioridad(tarea.id, prioridad, motivo, usuario.id))
     } catch (e) {
       setError(e.message)
       setGuardando(false)
