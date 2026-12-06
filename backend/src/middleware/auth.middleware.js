@@ -1,11 +1,21 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 
-// Lista en memoria de tokens cerrados con /auth/logout
-const tokensRevocados = new Set();
+// Tokens cerrados con /auth/logout. Se guarda solo su hash en la tabla token_revocado,
+// así la sesión sigue cerrada aunque el servidor se reinicie.
+const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
-const revocarToken = (token) => {
-  if (token) tokensRevocados.add(token);
+const revocarToken = async (token) => {
+  if (!token) return;
+  const payload = jwt.decode(token);
+  const expira = payload?.exp ? new Date(payload.exp * 1000) : new Date(Date.now() + 8 * 3600 * 1000);
+  await db.query('DELETE FROM token_revocado WHERE expira_at < NOW()');
+  await db.query(
+    `INSERT INTO token_revocado (hash, expira_at) VALUES ($1, $2)
+     ON CONFLICT (hash) DO NOTHING`,
+    [hashToken(token), expira]
+  );
 };
 
 // Valida JWT y verifica que el usuario siga activo en Neon
@@ -17,16 +27,19 @@ const verificarToken = async (req, res, next) => {
     }
 
     const token = authHeader.slice(7);
-    if (tokensRevocados.has(token)) {
-      return res.status(401).json({ ok: false, error: 'Sesión cerrada o token revocado' });
-    }
-
     const payload = jwt.verify(token, process.env.JWT_SECRET);
 
-    const { rows } = await db.query(
-      'SELECT id, nombre, email, rol, area, activo FROM usuario WHERE id = $1',
-      [payload.id]
-    );
+    const [revocado, { rows }] = await Promise.all([
+      db.query('SELECT 1 FROM token_revocado WHERE hash = $1', [hashToken(token)]),
+      db.query(
+        'SELECT id, nombre, email, rol, area, area_id, activo FROM usuario WHERE id = $1',
+        [payload.id]
+      )
+    ]);
+
+    if (revocado.rows.length > 0) {
+      return res.status(401).json({ ok: false, error: 'Sesión cerrada o token revocado' });
+    }
 
     if (rows.length === 0 || !rows[0].activo) {
       return res.status(401).json({ ok: false, error: 'Usuario inactivo o inexistente' });

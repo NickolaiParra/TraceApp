@@ -82,7 +82,7 @@ router.put('/:id/revision', permitirRoles('REV'), async (req, res) => {
     if (!targetArchivoId) {
       const ultArchivo = await db.query(
         `SELECT id FROM archivo
-         WHERE tarea_id = $1 AND tipo = 'entregable'
+         WHERE tarea_id = $1 AND tipo = 'entregable' AND eliminado_at IS NULL
          ORDER BY version DESC NULLS LAST, created_at DESC
          LIMIT 1`,
         [req.params.id]
@@ -172,7 +172,9 @@ router.post('/:id/ajustes', permitirRoles('ADM'), async (req, res) => {
     await db.query(
       `UPDATE tarea
        SET estado = 'correccion',
-           sla_pausado = false
+           sla_pausado = false,
+           borrador_ajustes = NULL,
+           borrador_guardado_at = NULL
        WHERE id = $1`,
       [req.params.id]
     );
@@ -184,6 +186,64 @@ router.post('/:id/ajustes', permitirRoles('ADM'), async (req, res) => {
     );
 
     res.status(201).json({ ok: true, data: rondaRes.rows[0] });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// 50. GET /api/v1/tareas/:id/ajustes/borrador (ADM) · paquete guardado sin enviar (o null)
+router.get('/:id/ajustes/borrador', permitirRoles('ADM'), async (req, res) => {
+  try {
+    const { rows } = await db.query(
+      'SELECT borrador_ajustes, borrador_guardado_at FROM tarea WHERE id = $1',
+      [req.params.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Tarea no encontrada' });
+    }
+    const { borrador_ajustes, borrador_guardado_at } = rows[0];
+    res.json({
+      ok: true,
+      data: borrador_ajustes ? { ...borrador_ajustes, guardado_at: borrador_guardado_at } : null
+    });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// 51. PUT /api/v1/tareas/:id/ajustes/borrador (ADM) · guarda el paquete sin enviarlo ni cambiar el estado
+router.put('/:id/ajustes/borrador', permitirRoles('ADM'), async (req, res) => {
+  try {
+    const { causa = null, mensaje = '', revision_ids = [], adjuntos = [] } = req.body;
+    const borrador = { causa, mensaje, revision_ids, adjuntos };
+
+    const { rows } = await db.query(
+      `UPDATE tarea
+       SET borrador_ajustes = $1, borrador_guardado_at = NOW()
+       WHERE id = $2
+       RETURNING borrador_ajustes, borrador_guardado_at`,
+      [JSON.stringify(borrador), req.params.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Tarea no encontrada' });
+    }
+    res.json({ ok: true, data: { ...rows[0].borrador_ajustes, guardado_at: rows[0].borrador_guardado_at } });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// 52. DELETE /api/v1/tareas/:id/ajustes/borrador (ADM) · descarta el borrador
+router.delete('/:id/ajustes/borrador', permitirRoles('ADM'), async (req, res) => {
+  try {
+    const { rowCount } = await db.query(
+      'UPDATE tarea SET borrador_ajustes = NULL, borrador_guardado_at = NULL WHERE id = $1',
+      [req.params.id]
+    );
+    if (rowCount === 0) {
+      return res.status(404).json({ ok: false, error: 'Tarea no encontrada' });
+    }
+    res.json({ ok: true, mensaje: 'Borrador descartado' });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }

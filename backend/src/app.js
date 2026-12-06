@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const db = require('./config/db');
+const { migrar } = require('./db/migrar');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth.routes');
@@ -12,9 +13,16 @@ const archivosRoutes = require('./routes/archivos.routes');
 const revisionesRoutes = require('./routes/revisiones.routes');
 const indicadoresRoutes = require('./routes/indicadores.routes');
 const notificacionesRoutes = require('./routes/notificaciones.routes');
+const areasRoutes = require('./routes/areas.routes');
+const almacenamientoRoutes = require('./routes/almacenamiento.routes');
 
 const app = express();
 app.use(cors());
+
+// Subida/descarga con URL firmada (almacenamiento local). Va antes de express.json y de las
+// rutas con token porque se autoriza con la firma de la URL.
+app.use('/api/v1/almacenamiento', almacenamientoRoutes);
+
 app.use(express.json());
 
 // Salud del servidor (verificación rápida de Neon)
@@ -31,22 +39,23 @@ app.get('/api/v1/health', async (req, res) => {
   }
 });
 
-// Módulo 1: Sesión y Usuarios (6)
+// Módulo 1: Sesión y Usuarios (7)
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/usuarios', usuariosRoutes);
 
-// Módulo 2: Catálogos y Proyectos (6)
+// Módulo 2: Áreas, catálogos y proyectos (12)
+app.use('/api/v1/areas', areasRoutes);
 app.use('/api/v1/tipos-entregable', tiposEntregableRoutes);
 app.use('/api/v1/proyectos', proyectosRoutes);
 
-// Módulo 3 y 5: Tareas, SLA y Revisiones (13 + 6 = 19)
+// Módulo 3 y 5: Tareas, chat, notas internas, SLA, revisiones y borrador de ajustes (16 + 9 = 25)
 app.use('/api/v1/tareas', tareasRoutes);
 app.use('/api/v1/tareas', revisionesRoutes);
 
-// Módulo 4: Archivos y Entregables (3)
+// Módulo 4: Archivos y Entregables (4)
 app.use('/api/v1', archivosRoutes);
 
-// Módulo 6: Indicadores y Notificaciones (5)
+// Módulo 6: Indicadores y Notificaciones (6)
 app.use('/api/v1/indicadores', indicadoresRoutes);
 app.use('/api/v1/notificaciones', notificacionesRoutes);
 
@@ -56,6 +65,15 @@ app.use((req, res) => {
 });
 
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => {
-  console.log(`Servidor TraceApp (39 endpoints) corriendo en http://localhost:${PORT}`);
-});
+
+// Aplica las migraciones pendientes (solo agregan tablas y columnas) y luego arranca
+migrar()
+  .then((aplicadas) => {
+    if (aplicadas.length) console.log(`Migraciones aplicadas: ${aplicadas.join(', ')}`);
+  })
+  .catch((error) => console.error('No se pudieron aplicar las migraciones:', error.message))
+  .finally(() => {
+    app.listen(PORT, () => {
+      console.log(`Servidor TraceApp (54 endpoints) corriendo en http://localhost:${PORT}`);
+    });
+  });
