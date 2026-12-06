@@ -12,6 +12,7 @@ import BandejaJefe from './views/jefe/BandejaJefe'
 import DetalleRevision from './views/jefe/DetalleRevision'
 import MisSolicitudes from './views/solicitante/MisSolicitudes'
 import DetalleSolicitud from './views/solicitante/DetalleSolicitud'
+import Metricas from './views/comun/Metricas'
 
 // Vistas ya construidas; el resto muestra un marcador hasta su módulo.
 const VISTAS = {
@@ -24,6 +25,10 @@ const VISTAS = {
   '/jefe/tareas/:id': DetalleRevision,
   '/solicitante/solicitudes': MisSolicitudes,
   '/solicitante/tareas/:id': DetalleSolicitud,
+  '/allianz/metricas': Metricas,
+  '/agencia/metricas': Metricas,
+  '/jefe/metricas': Metricas,
+  '/solicitante/metricas': Metricas,
 }
 
 const RUTAS = {

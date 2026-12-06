@@ -319,8 +319,9 @@ M = [
     ("M-13", "Enviar revisión", "Jefe de área", "Detalle de revisión",
      "Resumen de la respuesta (visto bueno o ajustes y nota privada) y aviso de que, una vez enviada, no se puede editar.", "HU-14, HU-15"),
     ("M-14", "Exportar métricas", "Todos", "Métricas",
-     "Indica que se exportan los filtros activos y ofrece Exportar Excel o Exportar PDF.", "HU-33"),
-    ("M-15", "Exportación lista", "Todos", "Exportar métricas", "Confirmación de que el archivo se generó.", "HU-33"),
+     "Indica que se exportan los filtros activos y ofrece Exportar Excel (archivo CSV que abre Excel) o Exportar PDF "
+     "(vista de impresión del navegador para guardar como PDF).", "HU-33"),
+    ("M-15", "Exportación lista", "Todos", "Exportar métricas", "Confirmación de que el archivo se generó, con el nombre del archivo descargado.", "HU-33"),
     ("M-16", "Cancelar tarea", "Administrador Allianz", "Menú de tarjeta",
      "Tarea seleccionada, aviso de que la tarea no se borra (borrado lógico: queda en estado Cancelada con el usuario, la fecha "
      "y el motivo, sale del tablero, la agencia deja de verla y el SLA se detiene) y motivo obligatorio. Botones Volver y "
