@@ -30,12 +30,12 @@ export default function NuevaVersion({ tarea, alEnviar }) {
     if (!f) return
     if (f.size > MAX_MB * 1048576) { setError(`El archivo supera ${MAX_MB} MB.`); return }
     setError('')
-    setArchivo({ nombre: f.name, tipo: f.name.split('.').pop().toUpperCase(), tamano: tamanoDe(f.size) })
+    setArchivo({ nombre: f.name, tipo: f.name.split('.').pop().toUpperCase(), tamano: tamanoDe(f.size), file: f })
   }
   const enviar = async () => {
     setEnviando(true)
     try {
-      await alEnviar({ archivo: archivo.nombre, tipo: archivo.tipo, tamano: archivo.tamano, descripcion })
+      await alEnviar({ archivo: archivo.nombre, tipo: archivo.tipo, tamano: archivo.tamano, descripcion, file: archivo.file })
       setArchivo(null); setDescripcion('')
     } catch (e) {
       setError(e.message)

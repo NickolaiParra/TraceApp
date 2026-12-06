@@ -75,7 +75,7 @@ export default function DetalleSolicitud() {
                       <strong>v{e.version} · Ronda de ajuste {e.ronda} · {e.archivo}</strong>
                       <span>{e.tipo} · {e.tamano} · {fechaHora(e.fecha)}{disponible && i === 0 ? ' · Versión aprobada' : ''}</span>
                     </div>
-                    {disponible ? <BotonDescarga nombre={e.archivo} /> : <span className="etiqueta etiqueta--bloqueado">Bloqueado</span>}
+                    {disponible ? <BotonDescarga nombre={e.archivo} archivoId={e.archivoId} /> : <span className="etiqueta etiqueta--bloqueado">Bloqueado</span>}
                   </li>
                 ))}
               </ul>

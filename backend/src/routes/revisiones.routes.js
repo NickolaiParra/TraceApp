@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../config/db');
 const { verificarToken, permitirRoles } = require('../middleware/auth.middleware');
+const { notificar } = require('../services/notificar');
 
 const router = express.Router();
 router.use(verificarToken);
@@ -8,7 +9,7 @@ router.use(verificarToken);
 // 29. POST /api/v1/tareas/:id/asignar-revisores (ADM)
 router.post('/:id/asignar-revisores', permitirRoles('ADM'), async (req, res) => {
   try {
-    const { revisor_ids } = req.body;
+    const { revisor_ids, indicaciones = '' } = req.body;
     if (!Array.isArray(revisor_ids) || revisor_ids.length === 0) {
       return res.status(400).json({ ok: false, error: 'Debes enviar un arreglo revisor_ids con al menos un UUID' });
     }
@@ -18,26 +19,32 @@ router.post('/:id/asignar-revisores', permitirRoles('ADM'), async (req, res) => 
       return res.status(404).json({ ok: false, error: 'Tarea no encontrada' });
     }
 
-    await db.query(
+    const ultima = await db.query(
+      `SELECT id, version FROM archivo
+       WHERE tarea_id = $1 AND tipo = 'entregable' AND eliminado_at IS NULL
+       ORDER BY version DESC NULLS LAST, created_at DESC LIMIT 1`,
+      [req.params.id]
+    );
+    const archivo = ultima.rows[0] || null;
+    const rondaRes = await db.query('SELECT COUNT(*)::int AS n FROM ronda_ajuste WHERE tarea_id = $1', [req.params.id]);
+
+    const evento = await db.query(
       `INSERT INTO evento_tarea (tarea_id, actor_id, tipo, detalle)
-       VALUES ($1, $2, 'REVISORES_ASIGNADOS', $3)`,
-      [req.params.id, req.user.id, JSON.stringify({ revisor_ids })]
+       VALUES ($1, $2, 'REVISORES_ASIGNADOS', $3)
+       RETURNING *`,
+      [req.params.id, req.user.id, JSON.stringify({
+        revisor_ids, indicaciones, archivo_id: archivo?.id ?? null, version: archivo?.version ?? null,
+        ronda: Math.max(rondaRes.rows[0].n, 1)
+      })]
     );
 
-    for (const revisorId of revisor_ids) {
-      await db.query(
-        `INSERT INTO notificacion (usuario_id, tarea_id, titulo, mensaje, leida)
-         VALUES ($1, $2, $3, $4, false)`,
-        [
-          revisorId,
-          req.params.id,
-          'Nueva revisión asignada',
-          `Fuiste asignado como revisor de la tarea "${tareaRes.rows[0].nombre}"`
-        ]
-      );
-    }
+    await notificar({
+      tareaId: req.params.id, destino: { usuarios: revisor_ids }, tipo: 'revision', autorId: req.user.id,
+      titulo: 'Entrega para revisar',
+      mensaje: `Allianz te envió${archivo ? ` la v${archivo.version} de` : ''} «${tareaRes.rows[0].nombre}».`
+    });
 
-    res.status(201).json({ ok: true, mensaje: 'Revisores asignados y notificados', revisor_ids });
+    res.status(201).json({ ok: true, mensaje: 'Revisores asignados y notificados', revisor_ids, data: evento.rows[0] });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }
@@ -119,6 +126,13 @@ router.put('/:id/revision', permitirRoles('REV'), async (req, res) => {
       ));
     }
 
+    const tareaRes = await db.query('SELECT nombre FROM tarea WHERE id = $1', [req.params.id]);
+    notificar({
+      tareaId: req.params.id, destino: { roles: ['ADM'] }, tipo: 'revision', autorId: req.user.id,
+      titulo: 'Revisión del Jefe de área',
+      mensaje: `${req.user.nombre} ${decision === 'visto_bueno' ? 'da el visto bueno' : 'sugiere ajustes'} sobre «${tareaRes.rows[0]?.nombre}». Su nota está en Comunicación.`
+    });
+
     res.json({ ok: true, data: rows[0] });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
@@ -184,6 +198,13 @@ router.post('/:id/ajustes', permitirRoles('ADM'), async (req, res) => {
        VALUES ($1, $2, 'RONDA_AJUSTE_ABIERTA', $3)`,
       [req.params.id, req.user.id, JSON.stringify({ numero: siguienteRonda, causa })]
     );
+
+    const tarea = await db.query('SELECT nombre, responsable_id FROM tarea WHERE id = $1', [req.params.id]);
+    notificar({
+      tareaId: req.params.id, destino: { usuarios: [tarea.rows[0]?.responsable_id] }, tipo: 'ajuste', autorId: req.user.id,
+      titulo: 'Nueva ronda de ajuste',
+      mensaje: `Allianz envió el paquete de ajustes de «${tarea.rows[0]?.nombre}». Se abre la ronda de ajuste ${siguienteRonda}.`
+    });
 
     res.status(201).json({ ok: true, data: rondaRes.rows[0] });
   } catch (error) {
@@ -288,8 +309,15 @@ router.post('/:id/aprobar', permitirRoles('ADM'), async (req, res) => {
     await db.query(
       `INSERT INTO evento_tarea (tarea_id, actor_id, tipo, detalle)
        VALUES ($1, $2, 'TAREA_APROBADA', $3)`,
-      [req.params.id, req.user.id, JSON.stringify({ aprobada_en: new Date().toISOString() })]
+      [req.params.id, req.user.id, JSON.stringify({
+        aprobada_en: new Date().toISOString(), comentario: String(req.body.comentario ?? '').trim()
+      })]
     );
+    notificar({
+      tareaId: req.params.id, destino: { usuarios: [tarea.responsable_id], areaDeTarea: true }, tipo: 'finalizada',
+      autorId: req.user.id, titulo: 'Entrega aprobada',
+      mensaje: `Allianz aprobó «${tarea.nombre}». La tarea queda Finalizada y el material ya está disponible.`
+    });
 
     res.json({ ok: true, data: rows[0] });
   } catch (error) {

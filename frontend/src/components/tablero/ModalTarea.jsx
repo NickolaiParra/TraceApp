@@ -5,6 +5,7 @@ import CampoTexto from '../CampoTexto'
 import Selector from '../Selector'
 import SelectorPrioridad from './SelectorPrioridad'
 import { crearTarea } from '../../services/api'
+import { idDe } from '../../utils'
 
 const MAX_MB = 250
 const VACIA = {
@@ -36,13 +37,18 @@ export default function ModalTarea({ base, tipos, areas, responsables, usuarioId
     if (!/\.(pdf|docx)$/i.test(f.name)) { setErrorArchivo('Solo se aceptan archivos PDF o DOCX.'); return }
     if (f.size > MAX_MB * 1024 * 1024) { setErrorArchivo(`El archivo supera los ${MAX_MB} MB.`); return }
     setErrorArchivo('')
-    setDatos({ ...datos, brief: { nombre: f.name, tamano: `${(f.size / 1048576).toFixed(1).replace('.', ',')} MB`, tipo: f.name.split('.').pop().toUpperCase() } })
+    setDatos({ ...datos, brief: { nombre: f.name, tamano: `${(f.size / 1048576).toFixed(1).replace('.', ',')} MB`, tipo: f.name.split('.').pop().toUpperCase(), archivo: f } })
   }
 
   const guardar = async () => {
     setGuardando(true)
-    const tarea = await crearTarea({ ...datos, responsable: Number(datos.responsable) }, usuarioId)
-    alGuardar(tarea)
+    try {
+      const tarea = await crearTarea({ ...datos, responsable: idDe(datos.responsable) }, usuarioId)
+      alGuardar(tarea)
+    } catch (e) {
+      setErrorArchivo(e.message)
+      setGuardando(false)
+    }
   }
 
   return (

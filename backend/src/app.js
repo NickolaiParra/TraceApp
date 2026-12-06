@@ -15,6 +15,7 @@ const indicadoresRoutes = require('./routes/indicadores.routes');
 const notificacionesRoutes = require('./routes/notificaciones.routes');
 const areasRoutes = require('./routes/areas.routes');
 const almacenamientoRoutes = require('./routes/almacenamiento.routes');
+const bandejaRevisorRoutes = require('./routes/bandejaRevisor.routes');
 
 const app = express();
 app.use(cors());
@@ -48,9 +49,10 @@ app.use('/api/v1/areas', areasRoutes);
 app.use('/api/v1/tipos-entregable', tiposEntregableRoutes);
 app.use('/api/v1/proyectos', proyectosRoutes);
 
-// Módulo 3 y 5: Tareas, chat, notas internas, SLA, revisiones y borrador de ajustes (16 + 9 = 25)
+// Módulo 3 y 5: Tareas, chat, notas internas, SLA, revisiones y borrador de ajustes (16 + 9 + 1 = 26)
 app.use('/api/v1/tareas', tareasRoutes);
 app.use('/api/v1/tareas', revisionesRoutes);
+app.use('/api/v1/revisiones', bandejaRevisorRoutes);
 
 // Módulo 4: Archivos y Entregables (4)
 app.use('/api/v1', archivosRoutes);
@@ -74,6 +76,6 @@ migrar()
   .catch((error) => console.error('No se pudieron aplicar las migraciones:', error.message))
   .finally(() => {
     app.listen(PORT, () => {
-      console.log(`Servidor TraceApp (54 endpoints) corriendo en http://localhost:${PORT}`);
+      console.log(`Servidor TraceApp (55 endpoints) corriendo en http://localhost:${PORT}`);
     });
   });

@@ -4,6 +4,7 @@ import Boton from '../Boton'
 import Selector from '../Selector'
 import CampoTexto from '../CampoTexto'
 import { enviarAJefe } from '../../services/api'
+import { idDe } from '../../utils'
 
 // M-07 · Enviar tarea al Jefe de área para revisión
 export default function ModalEnviarJefe({ tarea, jefes, usuarioId, alCerrar, alEnviar }) {
@@ -15,7 +16,7 @@ export default function ModalEnviarJefe({ tarea, jefes, usuarioId, alCerrar, alE
 
   const enviar = async () => {
     setEnviando(true)
-    alEnviar(await enviarAJefe(tarea.id, Number(jefe), indicaciones, usuarioId), jefes.find((j) => j.id === Number(jefe)))
+    alEnviar(await enviarAJefe(tarea.id, idDe(jefe), indicaciones, usuarioId), jefes.find((j) => j.id === idDe(jefe)))
   }
 
   return (

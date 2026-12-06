@@ -5,6 +5,7 @@ const {
   permitirRoles,
   enmascararNombre
 } = require('../middleware/auth.middleware');
+const { notificar } = require('../services/notificar');
 
 const router = express.Router();
 router.use(verificarToken);
@@ -85,7 +86,10 @@ router.get('/', async (req, res) => {
               p.nombre  AS proyecto_nombre,
               ar.nombre AS area_nombre, ar.prefijo AS area_prefijo,
               us.nombre AS solicitante_nombre, us.rol AS solicitante_rol,
-              ur.nombre AS responsable_nombre, ur.rol AS responsable_rol
+              ur.nombre AS responsable_nombre, ur.rol AS responsable_rol,
+              (SELECT COUNT(*)::int FROM ronda_ajuste ra WHERE ra.tarea_id = t.id) AS total_rondas,
+              (SELECT MAX(a.created_at) FROM archivo a
+                WHERE a.tarea_id = t.id AND a.tipo = 'entregable' AND a.eliminado_at IS NULL) AS ultima_entrega_at
        FROM tarea t
        JOIN tipo_entregable te ON te.id = t.tipo_id
        LEFT JOIN proyecto p    ON p.id = t.proyecto_id
@@ -116,7 +120,6 @@ router.post('/', permitirRoles('ADM'), async (req, res) => {
       nombre,
       tipo_id,
       proyecto_id = null,
-      solicitante_id,
       responsable_id,
       prioridad,
       estado = 'pendiente_aceptacion',
@@ -124,7 +127,8 @@ router.post('/', permitirRoles('ADM'), async (req, res) => {
       fecha_estimada
     } = req.body;
 
-    if (!nombre || !tipo_id || !solicitante_id || !responsable_id || !prioridad || !fecha_estimada) {
+    const solicitante_id = req.body.solicitante_id || req.user.id;
+    if (!nombre || !tipo_id || !responsable_id || !prioridad || !fecha_estimada) {
       return res.status(400).json({ ok: false, error: 'Faltan campos obligatorios de la tarea' });
     }
 
@@ -171,14 +175,14 @@ router.post('/', permitirRoles('ADM'), async (req, res) => {
         `INSERT INTO tarea (
            nombre, tipo_id, proyecto_id, solicitante_id, responsable_id,
            prioridad, estado, brief, ans_snapshot, sla_pausado,
-           segundos_pausados, fecha_ingreso, fecha_estimada, area_id, codigo
+           segundos_pausados, fecha_ingreso, fecha_estimada, area_id, codigo, creado_por
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, 0, NOW(), $10, $11, $12)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, 0, NOW(), $10, $11, $12, $13)
          RETURNING *`,
         [
           nombre, tipo_id, proyecto_id, solicitante_id, responsable_id,
           prioridad, estado, JSON.stringify(brief), JSON.stringify(ansSnapshot), fecha_estimada,
-          area.id, codigo
+          area.id, codigo, req.user.id
         ]
       );
 
@@ -188,6 +192,12 @@ router.post('/', permitirRoles('ADM'), async (req, res) => {
         [rows[0].id, req.user.id, JSON.stringify({ prioridad, estado, codigo })]
       );
       return rows[0];
+    });
+
+    notificar({
+      tareaId: tarea.id, destino: { usuarios: [responsable_id] }, tipo: 'tarea', autorId: req.user.id,
+      titulo: 'Nueva tarea por aceptar',
+      mensaje: `Allianz creó «${nombre}». Acéptala o recházala para iniciar el SLA.`
     });
 
     res.status(201).json({ ok: true, data: tarea });
@@ -263,6 +273,10 @@ router.patch('/:id/prioridad', permitirRoles('ADM'), async (req, res) => {
        VALUES ($1, $2, 'CAMBIO_PRIORIDAD', $3)`,
       [req.params.id, req.user.id, JSON.stringify({ prioridad, motivo })]
     );
+    notificar({
+      tareaId: req.params.id, destino: { usuarios: [rows[0].responsable_id] }, tipo: 'prioridad', autorId: req.user.id,
+      titulo: 'Prioridad actualizada', mensaje: `«${rows[0].nombre}» pasó a prioridad ${prioridad}: ${motivo}`
+    });
 
     res.json({ ok: true, data: rows[0] });
   } catch (error) {
@@ -275,14 +289,15 @@ router.post('/:id/aceptar', permitirRoles('AGE'), async (req, res) => {
   try {
     const { rows } = await db.query(
       `UPDATE tarea
-       SET estado = 'en_proceso',
-           sla_pausado = false
-       WHERE id = $1
+       SET estado = 'inicio',
+           sla_pausado = false,
+           fecha_aceptacion = NOW()
+       WHERE id = $1 AND estado = 'pendiente_aceptacion'
        RETURNING *`,
       [req.params.id]
     );
     if (rows.length === 0) {
-      return res.status(404).json({ ok: false, error: 'Tarea no encontrada' });
+      return res.status(409).json({ ok: false, error: 'La tarea no existe o ya no está por aceptar' });
     }
 
     await db.query(
@@ -290,6 +305,10 @@ router.post('/:id/aceptar', permitirRoles('AGE'), async (req, res) => {
        VALUES ($1, $2, 'TAREA_ACEPTADA', $3)`,
       [req.params.id, req.user.id, JSON.stringify({ inicio_sla: new Date().toISOString() })]
     );
+    notificar({
+      tareaId: req.params.id, destino: { roles: ['ADM'] }, tipo: 'tarea', autorId: req.user.id,
+      titulo: 'Tarea aceptada', mensaje: `${req.user.nombre} aceptó «${rows[0].nombre}». Comienza el SLA.`
+    });
 
     res.json({ ok: true, data: rows[0] });
   } catch (error) {
@@ -323,6 +342,10 @@ router.post('/:id/rechazar', permitirRoles('AGE'), async (req, res) => {
        VALUES ($1, $2, 'TAREA_RECHAZADA', $3)`,
       [req.params.id, req.user.id, JSON.stringify({ causa: justificacion })]
     );
+    notificar({
+      tareaId: req.params.id, destino: { roles: ['ADM'] }, tipo: 'cancelada', autorId: req.user.id,
+      titulo: 'Tarea rechazada', mensaje: `La agencia rechazó «${rows[0].nombre}»: ${justificacion}`
+    });
 
     res.json({ ok: true, data: rows[0] });
   } catch (error) {
@@ -369,12 +392,13 @@ router.post('/:id/estado', permitirRoles('AGE'), async (req, res) => {
       });
     }
 
+    const desde = estado === 'en_proceso' ? ['inicio', 'en_proceso', 'correccion'] : ['inicio', 'en_proceso', 'correccion', 'en_revision'];
     const { rows } = await db.query(
-      'UPDATE tarea SET estado = $1 WHERE id = $2 RETURNING *',
-      [estado, req.params.id]
+      'UPDATE tarea SET estado = $1 WHERE id = $2 AND estado::text = ANY($3::text[]) RETURNING *',
+      [estado, req.params.id, desde]
     );
     if (rows.length === 0) {
-      return res.status(404).json({ ok: false, error: 'Tarea no encontrada' });
+      return res.status(409).json({ ok: false, error: 'La tarea no existe o no admite ese cambio de estado' });
     }
 
     await db.query(
@@ -382,6 +406,12 @@ router.post('/:id/estado', permitirRoles('AGE'), async (req, res) => {
        VALUES ($1, $2, 'CAMBIO_ESTADO', $3)`,
       [req.params.id, req.user.id, JSON.stringify({ nuevo_estado: estado })]
     );
+    if (estado === 'en_revision') {
+      notificar({
+        tareaId: req.params.id, destino: { roles: ['ADM'], areaDeTarea: true }, tipo: 'entrega', autorId: req.user.id,
+        titulo: 'Entrega por aprobar', mensaje: `${req.user.nombre} envió una nueva versión de «${rows[0].nombre}».`
+      });
+    }
 
     res.json({ ok: true, data: rows[0] });
   } catch (error) {
@@ -410,6 +440,10 @@ router.post('/:id/sla/pausar', permitirRoles('AGE'), async (req, res) => {
        VALUES ($1, $2, 'SLA_PAUSADO', $3)`,
       [req.params.id, req.user.id, JSON.stringify({ motivo, pausado_en: new Date().toISOString() })]
     );
+    notificar({
+      tareaId: req.params.id, destino: { roles: ['ADM'] }, tipo: 'sla', autorId: req.user.id,
+      titulo: 'SLA en pausa', mensaje: `${req.user.nombre} pausó el SLA: ${motivo}`
+    });
 
     res.json({ ok: true, data: rows[0] });
   } catch (error) {
@@ -488,6 +522,10 @@ router.post('/:id/cancelar', permitirRoles('ADM'), async (req, res) => {
        VALUES ($1, $2, 'TAREA_CANCELADA', $3)`,
       [req.params.id, req.user.id, JSON.stringify({ motivo })]
     );
+    notificar({
+      tareaId: req.params.id, destino: { usuarios: [rows[0].responsable_id], areaDeTarea: true }, tipo: 'cancelada',
+      autorId: req.user.id, titulo: 'Tarea cancelada', mensaje: `«${rows[0].nombre}» fue cancelada: ${motivo}`
+    });
 
     res.json({ ok: true, data: rows[0] });
   } catch (error) {
@@ -499,6 +537,7 @@ router.post('/:id/cancelar', permitirRoles('ADM'), async (req, res) => {
 router.post('/:id/comentarios', permitirRoles('ADM', 'AGE', 'SOL'), async (req, res) => {
   try {
     const { mensaje, adjuntos = [] } = req.body;
+    const paquete = req.user.rol === 'ADM' && req.body.paquete === true;
     if (!mensaje) {
       return res.status(400).json({ ok: false, error: 'El campo mensaje es obligatorio' });
     }
@@ -512,24 +551,20 @@ router.post('/:id/comentarios', permitirRoles('ADM', 'AGE', 'SOL'), async (req, 
       `INSERT INTO evento_tarea (tarea_id, actor_id, tipo, detalle)
        VALUES ($1, $2, 'COMENTARIO', $3)
        RETURNING *`,
-      [req.params.id, req.user.id, JSON.stringify({ mensaje, adjuntos })]
+      [req.params.id, req.user.id, JSON.stringify({ mensaje, adjuntos, ...(paquete ? { paquete } : {}) })]
     );
+
+    // El paquete de ajustes ya genera su propio aviso
+    if (paquete) return res.status(201).json({ ok: true, data: rows[0] });
 
     // Aviso a la contraparte: si escribe la agencia, a los administradores; si escribe Allianz, al responsable
     const extracto = mensaje.length > 90 ? `${mensaje.slice(0, 90)}…` : mensaje;
-    const titulo = `Comentario nuevo · ${tarea.nombre}`;
-    if (req.user.rol === 'AGE') {
-      await db.query(
-        `INSERT INTO notificacion (usuario_id, tarea_id, titulo, mensaje)
-         SELECT id, $1, $2, $3 FROM usuario WHERE rol = 'ADM' AND activo`,
-        [req.params.id, titulo, `${req.user.nombre}: «${extracto}»`]
-      );
-    } else if (tarea.responsable_id !== req.user.id) {
-      await db.query(
-        'INSERT INTO notificacion (usuario_id, tarea_id, titulo, mensaje) VALUES ($1, $2, $3, $4)',
-        [tarea.responsable_id, req.params.id, titulo, `Allianz: «${extracto}»`]
-      );
-    }
+    await notificar({
+      tareaId: req.params.id,
+      destino: req.user.rol === 'AGE' ? { roles: ['ADM'] } : { usuarios: [tarea.responsable_id] },
+      tipo: 'comentario', autorId: req.user.id, titulo: 'Comentario nuevo',
+      mensaje: req.user.rol === 'AGE' ? `${req.user.nombre}: «${extracto}»` : `Allianz: «${extracto}»`
+    });
 
     res.status(201).json({ ok: true, data: rows[0] });
   } catch (error) {
@@ -546,6 +581,7 @@ router.get('/:id/comentarios', permitirRoles('ADM', 'AGE'), async (req, res) => 
 
     const { rows } = await db.query(
       `SELECT e.id, e.actor_id, e.detalle->>'mensaje' AS mensaje, e.detalle->'adjuntos' AS adjuntos,
+              COALESCE((e.detalle->>'paquete')::boolean, false) AS paquete,
               e.created_at, u.nombre AS actor_nombre, u.rol AS actor_rol
        FROM evento_tarea e
        JOIN usuario u ON u.id = e.actor_id
@@ -608,8 +644,8 @@ router.post('/:id/notas-internas', permitirRoles('ADM'), async (req, res) => {
   }
 });
 
-// 25. GET /api/v1/tareas/:id/historial (ADM, AGE filtrado)
-router.get('/:id/historial', permitirRoles('ADM', 'AGE'), async (req, res) => {
+// 25. GET /api/v1/tareas/:id/historial (ADM completo; AGE, REV y SOL filtrado)
+router.get('/:id/historial', async (req, res) => {
   try {
     const tareaRes = await db.query(
       'SELECT id, ans_snapshot, fecha_ingreso, fecha_cierre, segundos_pausados FROM tarea WHERE id = $1',
@@ -634,9 +670,13 @@ router.get('/:id/historial', permitirRoles('ADM', 'AGE'), async (req, res) => {
       )
     ]);
 
-    const visibles = req.user.rol === 'ADM'
-      ? eventosRes.rows
-      : eventosRes.rows.filter((e) => !EVENTOS_PRIVADOS.includes(e.tipo));
+    const ocultos = {
+      ADM: [],
+      AGE: EVENTOS_PRIVADOS,
+      REV: ['NOTA_INTERNA', 'COMENTARIO'],
+      SOL: [...EVENTOS_PRIVADOS, 'COMENTARIO']
+    }[req.user.rol] || EVENTOS_PRIVADOS;
+    const visibles = eventosRes.rows.filter((e) => !ocultos.includes(e.tipo));
     const eventos = visibles.map((e) => ({
       ...e,
       actor_nombre: enmascararNombre(e.actor_nombre, e.actor_rol, req.user.rol)

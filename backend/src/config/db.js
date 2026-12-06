@@ -1,4 +1,7 @@
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// Las columnas DATE se devuelven como texto 'YYYY-MM-DD' (sin conversión de zona horaria)
+types.setTypeParser(1082, (valor) => valor);
 require('dotenv').config();
 
 // Neon exige SSL. Una base local (localhost) o PGSSL=false se conecta sin SSL.

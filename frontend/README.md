@@ -11,9 +11,9 @@ npm run dev      # http://localhost:5173
 npm run build    # compila en dist/
 ```
 
-## Datos de ejemplo
+## Backend y datos de ejemplo
 
-El sistema arranca **sin tareas**. Para cargar las tareas de ejemplo del prototipo (demostraciones y capturas), crea `frontend/.env.local` con:
+Por defecto el frontend consume la API del backend en `http://localhost:4000/api/v1` (se cambia con `VITE_API_URL`). Para trabajar sin backend, con las tareas de ejemplo del prototipo (demostraciones y capturas), crea `frontend/.env.local` con:
 
 ```bash
 VITE_DATOS_DEMO=true
