@@ -1,21 +1,53 @@
-// Exportación del informe de métricas: Excel (CSV con separador «;») y PDF (vista de impresión del navegador).
-const celda = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`
+// Exportación del informe de métricas: Excel (.xlsx con formato) y PDF (vista de impresión del navegador).
+import { crearXlsx, ESTILO } from './xlsx'
+
+// Valores como «3» o «2,5» se guardan como número; «80 %» o «2,5 d» quedan como texto.
+const valorCelda = (v) => {
+  if (typeof v === 'number') return v
+  const s = String(v ?? '').trim()
+  return /^-?\d+([.,]\d+)?$/.test(s) ? Number(s.replace(',', '.')) : s
+}
 
 function filas(informe, filtrosTexto, generado) {
-  const out = [[informe.titulo, informe.subtitulo], ['Generado', generado], ['Filtros', filtrosTexto], [], ['Indicador', 'Valor', 'Detalle']]
-  informe.indicadores.forEach((i) => out.push([i.texto, i.valor, i.sub]))
-  informe.graficos.forEach((g) => { out.push([], [g.titulo, g.subtitulo ?? '']); g.filas.forEach((r) => out.push([r.etiqueta, r.texto ?? r.valor])) })
-  ;(informe.listas ?? []).forEach((l) => { out.push([], [l.titulo]); l.items.forEach((x) => out.push([x.id, x.nombre, x.detalle])) })
+  const out = [
+    { celdas: [`${informe.titulo} · ${informe.subtitulo}`], estilo: ESTILO.titulo, combinar: 3, alto: 28 },
+    { celdas: [`Generado: ${generado}`], estilo: ESTILO.nota, combinar: 3 },
+    { celdas: [filtrosTexto], estilo: ESTILO.nota, combinar: 3, alto: 30 },
+    { celdas: [] },
+  ]
+  const seccion = (titulo, subtitulo) => {
+    out.push({ celdas: [titulo], estilo: ESTILO.seccion, combinar: 3, alto: 22 })
+    if (subtitulo) out.push({ celdas: [subtitulo], estilo: ESTILO.nota, combinar: 3 })
+  }
+  const encabezado = (a, b, c) => out.push({ celdas: [a, { v: b, estilo: ESTILO.encabezadoNumero }, c], estilo: ESTILO.encabezado, columnas: 3 })
+  const dato = (etiqueta, valor, detalle) => out.push({ celdas: [etiqueta, { v: valorCelda(valor), estilo: ESTILO.numero }, detalle], estilo: ESTILO.dato, columnas: 3 })
+
+  seccion('Indicadores')
+  encabezado('Indicador', 'Valor', 'Detalle')
+  informe.indicadores.forEach((i) => dato(i.texto, i.valor, i.sub))
+  informe.graficos.forEach((g) => {
+    out.push({ celdas: [] })
+    seccion(g.titulo, g.subtitulo)
+    encabezado('Concepto', 'Valor', '')
+    g.filas.forEach((r) => dato(r.etiqueta, r.texto ?? r.valor, ''))
+  })
+  ;(informe.listas ?? []).forEach((l) => {
+    out.push({ celdas: [] })
+    seccion(l.titulo)
+    encabezado('Tarea', 'ID', 'Detalle')
+    if (!l.items.length) out.push({ celdas: ['Sin tareas'], estilo: ESTILO.dato, combinar: 3 })
+    l.items.forEach((x) => out.push({ celdas: [x.nombre, { v: x.id, estilo: ESTILO.numero }, x.detalle], estilo: ESTILO.dato, columnas: 3 }))
+  })
   return out
 }
 
 export function exportarExcel(informe, filtrosTexto, generado, nombre) {
-  const csv = `﻿${filas(informe, filtrosTexto, generado).map((r) => r.map(celda).join(';')).join('\r\n')}`
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  const a = Object.assign(document.createElement('a'), { href: url, download: `${nombre}.csv` })
+  const libro = crearXlsx({ hoja: 'Métricas', anchos: [46, 14, 60], filas: filas(informe, filtrosTexto, generado) })
+  const url = URL.createObjectURL(libro)
+  const a = Object.assign(document.createElement('a'), { href: url, download: `${nombre}.xlsx` })
   a.click()
-  URL.revokeObjectURL(url)
-  return `${nombre}.csv`
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return `${nombre}.xlsx`
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])

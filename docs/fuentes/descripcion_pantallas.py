@@ -319,7 +319,7 @@ M = [
     ("M-13", "Enviar revisión", "Jefe de área", "Detalle de revisión",
      "Resumen de la respuesta (visto bueno o ajustes y nota privada) y aviso de que, una vez enviada, no se puede editar.", "HU-14, HU-15"),
     ("M-14", "Exportar métricas", "Todos", "Métricas",
-     "Indica que se exportan los filtros activos y ofrece Exportar Excel (archivo CSV que abre Excel) o Exportar PDF "
+     "Indica que se exportan los filtros activos y ofrece Exportar Excel (libro .xlsx con secciones, columnas y formato) o Exportar PDF "
      "(vista de impresión del navegador para guardar como PDF).", "HU-33"),
     ("M-15", "Exportación lista", "Todos", "Exportar métricas", "Confirmación de que el archivo se generó, con el nombre del archivo descargado.", "HU-33"),
     ("M-16", "Cancelar tarea", "Administrador Allianz", "Menú de tarjeta",
