@@ -1,0 +1,39 @@
+/* Sistema base de TraceApp (frame «TraceApp / Sistema base» en Figma) */
+:root {
+  --azul: #003781;
+  --azul-hover: #00285e;
+  --azul-claro: #e6edf7;
+  --fondo: #f2f4f7;
+  --blanco: #ffffff;
+  --texto: #1a1a1a;
+  --texto-sec: #4b5563;
+  --borde: #d0d5dd;
+  --borde-fuerte: #98a2b3; /* contraste 3:1 para bordes de campos (WCAG 1.4.11) */
+  --error: #b42318;
+  --error-fondo: #fef3f2;
+  --exito: #067647;
+  --exito-fondo: #ecfdf3;
+  --advertencia: #b54708;
+  --advertencia-fondo: #fffaeb;
+  --morado: #6941c6;
+  --morado-fondo: #f4f3ff;
+  --gris-fondo: #f2f4f7;
+
+  --prioridad-alta: #b42318;
+  --prioridad-media: #a15c07;
+  --prioridad-baja: #003781;
+
+  --fuente: 'Arimo', Arial, Helvetica, sans-serif;
+  --t-titulo: 24px;
+  --t-subtitulo: 16px;
+  --t-cuerpo: 14px;
+  --t-pequeno: 12px;
+
+  --radio: 6px;
+  --radio-tarjeta: 8px;
+  --alto-control: 44px;
+  --sombra: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --sombra-modal: 0 20px 40px rgba(16, 24, 40, 0.18);
+  --ancho-menu: 220px;
+  --movil: 768px;
+}

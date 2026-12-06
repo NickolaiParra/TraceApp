@@ -1,0 +1,33 @@
+.login { min-height: 100%; display: flex; justify-content: center; align-items: center; padding: 40px 16px; background: var(--fondo); }
+.login__centro { position: relative; display: flex; align-items: center; gap: 32px; width: 420px; max-width: 100%; }
+.login__tarjeta {
+  width: 100%; background: var(--blanco); border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra); padding: 32px; display: flex; flex-direction: column; gap: 18px;
+}
+.login__marca { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.login__nombre { font-size: 24px; font-weight: 700; color: var(--azul); margin-top: 6px; }
+.login__lema { color: var(--texto-sec); font-size: var(--t-cuerpo); }
+.login__titulo { font-size: var(--t-titulo); font-weight: 700; margin-top: 8px; }
+.login__olvido { align-self: center; font-size: 13px; }
+.login__legal {
+  border-top: 1px solid var(--borde); padding-top: 16px; text-align: center;
+  font-size: var(--t-pequeno); color: var(--texto-sec);
+}
+.login__demo {
+  position: absolute; left: calc(100% + 32px); width: 300px; display: flex; flex-direction: column; gap: 10px;
+}
+.login__demo-titulo { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-sec); }
+.login__demo-roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.login__demo-estados { display: flex; gap: 16px; flex-wrap: wrap; }
+.login__demo-estados .btn { font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .login__centro { flex-direction: column; align-items: stretch; }
+  .login__demo { position: static; width: 100%; }
+  .login__demo-roles { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 480px) {
+  .login { padding: 24px 16px; align-items: flex-start; }
+  .login__tarjeta { padding: 24px 20px; }
+  .login__demo-roles { grid-template-columns: repeat(2, 1fr); }
+}
