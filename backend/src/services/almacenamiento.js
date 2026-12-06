@@ -4,7 +4,8 @@
 //                       Requiere STORAGE_BUCKET, STORAGE_ACCESS_KEY y STORAGE_SECRET_KEY;
 //                       STORAGE_ENDPOINT y STORAGE_REGION según el proveedor.
 // STORAGE_DRIVER=local  (por defecto) Guarda en la carpeta STORAGE_DIR (backend/uploads) y firma las
-//                       URLs con HMAC. Sirve para desarrollo; en un servidor sin disco persistente usar s3.
+//                       URLs con HMAC. En un servidor, STORAGE_DIR debe apuntar a un disco persistente
+//                       (por ejemplo un volumen de Railway montado en /data); si no, usar s3.
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -17,8 +18,11 @@ const EXPIRA_SEGUNDOS = 900;
 
 const DIRECTORIO = path.resolve(process.env.STORAGE_DIR || path.join(__dirname, '..', '..', 'uploads'));
 const secreto = () => process.env.STORAGE_SECRET || process.env.JWT_SECRET;
+// En Railway, si no se define PUBLIC_API_URL, se usa el dominio público del servicio.
 const urlBase = () =>
-  (process.env.PUBLIC_API_URL || `http://localhost:${process.env.PORT || 4000}`).replace(/\/$/, '');
+  (process.env.PUBLIC_API_URL ||
+    (process.env.RAILWAY_PUBLIC_DOMAIN && `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`) ||
+    `http://localhost:${process.env.PORT || 4000}`).replace(/\/$/, '');
 
 const firmar = (key, op, exp) =>
   crypto.createHmac('sha256', secreto()).update(`${op}:${key}:${exp}`).digest('hex');

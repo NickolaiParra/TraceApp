@@ -18,7 +18,10 @@ const almacenamientoRoutes = require('./routes/almacenamiento.routes');
 const bandejaRevisorRoutes = require('./routes/bandejaRevisor.routes');
 
 const app = express();
-app.use(cors());
+// CORS_ORIGIN: orígenes permitidos separados por coma (por ejemplo la URL del frontend).
+// Sin definir, se acepta cualquier origen (desarrollo).
+const origenes = (process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
+app.use(cors(origenes.length ? { origin: origenes } : undefined));
 
 // Subida/descarga con URL firmada (almacenamiento local). Va antes de express.json y de las
 // rutas con token porque se autoriza con la firma de la URL.
