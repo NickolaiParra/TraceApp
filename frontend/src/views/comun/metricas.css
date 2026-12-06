@@ -1,0 +1,55 @@
+/* V-09, V-16, V-19 y V-22 · Métricas */
+.filtros-metricas { display: flex; flex-wrap: wrap; gap: 10px; }
+.filtros-metricas--panel { flex-direction: column; background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); padding: 12px; }
+.filtro-pastilla {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--blanco); border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio); padding: 0 6px 0 12px; height: 38px; font-size: var(--t-pequeno); color: var(--texto-sec);
+}
+.filtro-pastilla select { border: none; background: transparent; font: inherit; font-weight: 700; color: var(--texto); height: 100%; cursor: pointer; }
+.filtro-pastilla:focus-within { outline: 2px solid var(--azul); outline-offset: 1px; }
+
+.indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.indicadores--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.indicadores--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.indicador { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); padding: 16px 18px; box-shadow: var(--sombra); }
+.indicador__texto { color: var(--texto-sec); font-size: var(--t-pequeno); }
+.indicador__valor { font-size: 28px; font-weight: 700; margin-top: 4px; }
+.indicador__valor--advertencia { color: var(--advertencia); }
+.indicador__valor--exito { color: var(--exito); }
+.indicador__valor--azul { color: var(--azul); }
+.indicador__valor--error { color: var(--error); }
+.indicador__sub { font-size: 12px; color: var(--texto-sec); margin-top: 4px; }
+
+.graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.grafico { display: flex; flex-direction: column; gap: 8px; border-top: 4px solid var(--azul); }
+.barras { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.barras__fila { display: grid; grid-template-columns: minmax(0, 40%) 1fr 64px; gap: 12px; align-items: center; font-size: var(--t-cuerpo); }
+.barras__pista { position: relative; height: 10px; background: var(--gris-fondo); border-radius: 5px; }
+.barras__barra { display: block; height: 100%; border-radius: 5px; min-width: 2px; }
+.barras__barra--azul { background: var(--azul); }
+.barras__barra--exito { background: var(--exito); }
+.barras__barra--advertencia { background: #dc6803; }
+.barras__barra--error { background: var(--error); }
+.barras__barra--gris { background: #667085; }
+.barras__referencia { position: absolute; top: -4px; width: 2px; height: 18px; background: var(--texto); }
+.barras__valor { text-align: right; }
+
+.lista-metricas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lista-metricas li { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; border: 1px solid var(--borde); border-radius: var(--radio); padding: 10px 12px; }
+.lista-metricas__nombre { font-weight: 700; }
+.aviso-exportar { flex-direction: column; gap: 6px; }
+.aviso-exportar p { color: var(--texto); }
+.alerta--exito { background: var(--exito-fondo); color: var(--exito); border: 1px solid var(--exito); }
+
+@media (max-width: 768px) {
+  .indicadores, .indicadores--3, .indicadores--4 { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .indicadores--2 { grid-template-columns: 1fr 1fr; }
+  .graficos { grid-template-columns: 1fr; }
+  .barras__fila { grid-template-columns: minmax(0, 45%) 1fr 48px; gap: 8px; font-size: 13px; }
+  .filtro-pastilla { width: 100%; justify-content: space-between; }
+}
+.indicadores--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 768px) {
+  .indicadores--4 { grid-template-columns: 1fr 1fr; }
+  .indicadores--4 .indicador:first-child, .indicadores--2 .indicador:first-child { grid-column: auto; }
+}

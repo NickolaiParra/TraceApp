@@ -438,3 +438,18 @@ export async function obtenerSolicitud(id, area) {
     eventos: d.eventos.filter((e) => !EVENTOS_INTERNOS.some((r) => r.test(e.titulo))),
   })
 }
+
+// ---------------------------------------------------------------------------
+// Métricas: tareas con su historial (entregas, rondas, revisiones, pausas) para calcular indicadores
+
+// GET /metricas/tareas · el alcance por rol lo aplica la vista (en el backend, el servidor)
+export async function listarTareasMetricas() {
+  await espera(300)
+  return copia(tareas.map((t) => {
+    const d = detalleDe(t)
+    return {
+      ...t, aceptadaEn: d.aceptadaEn, corteSla: d.corteSla, entregas: d.entregas, rondas: d.rondas,
+      revisiones: d.revisiones, pausa: d.pausa ?? null, pausas: d.pausas ?? [], cierre: d.cierre ?? null,
+    }
+  }))
+}
