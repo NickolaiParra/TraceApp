@@ -55,7 +55,7 @@ export function Chat({ tarea, nombreDe, rolDe, lado, destinatario, alEnviar }) {
   return (
     <section className="tarjeta" aria-labelledby="chat">
       <h2 id="chat" className="tarjeta__titulo">Chat Allianz / agencia</h2>
-      <p className="texto-pequeno">Compartido con la agencia · Todos los mensajes están asociados a una ronda de ajuste</p>
+      <p className="texto-pequeno">Compartido con {lado === 'agencia' ? 'Cliente Allianz' : 'la agencia'} · Todos los mensajes están asociados a una ronda de ajuste</p>
       {tarea.mensajes.length ? (
         <ol className="chat" aria-label="Mensajes por ronda de ajuste">
           {porRonda(tarea.mensajes).map((g) => (

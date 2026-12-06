@@ -12,8 +12,32 @@ export function BotonDescarga({ nombre, texto = 'Descargar' }) {
   return <button type="button" className="btn btn--enlace" onClick={descargar(nombre)} aria-label={`${texto} ${nombre}`}>{texto}</button>
 }
 
+// Tarjeta «Última entrega» con el archivo más reciente.
+export function UltimaEntrega({ tarea }) {
+  const ultima = tarea.entregas.at(-1)
+  return (
+    <section className="tarjeta" aria-labelledby="ultima">
+      <h2 id="ultima" className="tarjeta__titulo">Última entrega{ultima && ` · v${ultima.version}`}</h2>
+      {ultima ? (
+        <>
+          {ultima.resumen && <p>{ultima.resumen}</p>}
+          <div className="archivo">
+            <span className="archivo__icono" aria-hidden="true">▤</span>
+            <div className="archivo__datos">
+              <strong>{ultima.archivo}</strong>
+              <span>{ultima.tipo} · {ultima.tamano} · Ronda de ajuste {ultima.ronda} · {tarea.estado === 'finalizado' ? 'Aprobada' : 'En revisión'}</span>
+            </div>
+            <BotonDescarga nombre={ultima.archivo} />
+          </div>
+        </>
+      ) : <p className="texto-sec">La agencia aún no ha cargado entregas.</p>}
+    </section>
+  )
+}
+
 // V-05 / V-13 · Brief y archivos: brief, instrucciones, última entrega e historial versionado.
-export default function BriefArchivos({ tarea, nombreDe, cargadasPor = 'agencia' }) {
+// «cargaNueva» (agencia) reemplaza la tarjeta de última entrega por la carga de una nueva versión.
+export default function BriefArchivos({ tarea, nombreDe, cargadasPor = 'agencia', cargaNueva }) {
   const ultima = tarea.entregas.at(-1)
   return (
     <div className="detalle-columnas">
@@ -32,22 +56,7 @@ export default function BriefArchivos({ tarea, nombreDe, cargadasPor = 'agencia'
             {tarea.instruccionesExtra && <p>{tarea.instruccionesExtra}</p>}
           </section>
         )}
-        <section className="tarjeta" aria-labelledby="ultima">
-          <h2 id="ultima" className="tarjeta__titulo">Última entrega{ultima && ` · v${ultima.version}`}</h2>
-          {ultima ? (
-            <>
-              {ultima.resumen && <p>{ultima.resumen}</p>}
-              <div className="archivo">
-                <span className="archivo__icono" aria-hidden="true">▤</span>
-                <div className="archivo__datos">
-                  <strong>{ultima.archivo}</strong>
-                  <span>{ultima.tipo} · {ultima.tamano} · Ronda de ajuste {ultima.ronda} · {tarea.estado === 'finalizado' ? 'Aprobada' : 'En revisión'}</span>
-                </div>
-                <BotonDescarga nombre={ultima.archivo} />
-              </div>
-            </>
-          ) : <p className="texto-sec">La agencia aún no ha cargado entregas.</p>}
-        </section>
+        {cargaNueva ?? <UltimaEntrega tarea={tarea} />}
       </div>
       <aside className="detalle-columnas__lateral">
         <section className="tarjeta" aria-labelledby="doc-original">

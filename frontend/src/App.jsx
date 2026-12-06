@@ -6,12 +6,16 @@ import VistaPendiente from './views/comun/VistaPendiente'
 import TableroAllianz from './views/allianz/TableroAllianz'
 import DetalleTareaAllianz from './views/allianz/DetalleTareaAllianz'
 import ConsolidarObservaciones from './views/allianz/ConsolidarObservaciones'
+import TableroAgencia from './views/agencia/TableroAgencia'
+import DetalleTareaAgencia from './views/agencia/DetalleTareaAgencia'
 
 // Vistas ya construidas; el resto muestra un marcador hasta su módulo.
 const VISTAS = {
   '/allianz/tablero': TableroAllianz,
   '/allianz/tareas/:id/:pestana?': DetalleTareaAllianz,
   '/allianz/tareas/:id/consolidar': ConsolidarObservaciones,
+  '/agencia/tablero': TableroAgencia,
+  '/agencia/tareas/:id/:pestana?': DetalleTareaAgencia,
 }
 
 const RUTAS = {
@@ -24,6 +28,7 @@ const RUTAS = {
   ],
   agencia: [
     ['/agencia/tablero', 'Tablero de tareas', 'Agencia · Seguimiento de producción audiovisual', 'M4'],
+    ['/agencia/tareas/:id/:pestana?', 'Detalle de tarea', '', 'M4'],
     ['/agencia/metricas', 'Métricas', 'Agencia · TBWA', 'M7'],
   ],
   revisor: [

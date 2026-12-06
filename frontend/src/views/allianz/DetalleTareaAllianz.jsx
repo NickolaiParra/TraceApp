@@ -127,6 +127,13 @@ export default function DetalleTareaAllianz() {
               <p>Entrega v{ultima?.version} aprobada{tarea.cierre && ` el ${fechaHora(tarea.cierre.fecha)} por ${nombreDe(tarea.cierre.por)}`}. El material está disponible para el solicitante.</p>
               {tarea.cierre?.comentario && <p className="texto-sec">Comentario para el solicitante: «{tarea.cierre.comentario}»</p>}
             </section>
+          ) : tarea.estado === 'rechazada' ? (
+            <section className="tarjeta" aria-labelledby="rechazada">
+              <h2 id="rechazada" className="tarjeta__titulo">Rechazada por la agencia</h2>
+              <p>{fechaHora(tarea.rechazo?.fecha)} · {nombreDe(tarea.rechazo?.por)}</p>
+              <p className="texto-sec">Causa: {tarea.rechazo?.causa}</p>
+              <p className="texto-pequeno">El SLA no se inició. Puedes duplicar la tarea con el brief corregido o cancelarla desde Opciones.</p>
+            </section>
           ) : tarea.estado === 'cancelada' ? (
             <section className="tarjeta" aria-labelledby="cancelada">
               <h2 id="cancelada" className="tarjeta__titulo">Tarea cancelada</h2>

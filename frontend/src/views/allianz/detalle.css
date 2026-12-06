@@ -5,6 +5,7 @@
 .cabecera-tarea__barra .encabezado__migas a { color: var(--texto-sec); }
 .cabecera-tarea__titulo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .cabecera-tarea__etiquetas { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+.cabecera-tarea__opciones { display: flex; gap: 8px; align-items: flex-start; }
 .cabecera-tarea__opciones .menu-tarjeta__lista { top: 40px; }
 
 .pestanas { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); overflow-x: auto; scrollbar-width: none; }

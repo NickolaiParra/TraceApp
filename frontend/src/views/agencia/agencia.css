@@ -1,0 +1,26 @@
+/* V-11 a V-15 · Agencia */
+.aviso-sla { flex-direction: column; gap: 4px; }
+.aviso-sla p { color: var(--texto); }
+.estado-actual {
+  border: 1px solid var(--borde); border-radius: var(--radio); background: var(--gris-fondo);
+  padding: 8px 12px; margin: 6px 0 12px;
+}
+.transiciones { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--t-pequeno); color: var(--texto-sec); }
+.transiciones li { padding-left: 14px; position: relative; }
+.transiciones li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--borde); }
+.transiciones .transiciones__item--actual { color: var(--azul); font-weight: 700; }
+.transiciones .transiciones__item--actual::before { background: var(--azul); }
+.boton-bloque > .btn { width: 100%; }
+
+.zona-carga {
+  border: 1.5px dashed var(--borde); border-radius: var(--radio); padding: 18px; display: flex; flex-direction: column;
+  align-items: center; gap: 10px; text-align: center; color: var(--texto-sec); font-size: var(--t-pequeno);
+}
+.zona-carga--encima { border-color: var(--azul); background: var(--azul-claro); }
+.zona-carga--inactiva { background: var(--gris-fondo); }
+.proxima-version strong { color: var(--azul); }
+
+/* Móvil: la tarjeta de aceptación o de estado va primero */
+@media (max-width: 768px) {
+  .detalle-agencia--resumen .detalle-columnas__lateral { order: -1; }
+}
