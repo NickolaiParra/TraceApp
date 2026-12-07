@@ -1,5 +1,4 @@
 /* V-03 · Tablero de tareas (Allianz) y piezas compartidas de tableros */
-.btn--activo { background: var(--azul-claro); border-color: var(--azul); }
 .texto-sec { color: var(--texto-sec); margin-top: 6px; }
 .cargando { color: var(--texto-sec); padding: 24px 0; }
 
