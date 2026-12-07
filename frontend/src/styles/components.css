@@ -12,6 +12,9 @@
 .btn--primario:hover:not(:disabled) { background: var(--azul-hover); }
 .btn--secundario { background: var(--blanco); color: var(--azul); border-color: var(--borde); }
 .btn--secundario:hover:not(:disabled) { background: var(--azul-claro); }
+/* Botón de filtro encendido (por ejemplo «Lo mío»): relleno azul y marca de verificación */
+.btn--secundario.btn--activo, .btn--secundario.btn--activo:hover:not(:disabled) { background: var(--azul); color: var(--blanco); border-color: var(--azul); }
+.btn--activo::before { content: "✓"; font-weight: 700; }
 .btn--peligro { background: var(--blanco); color: var(--error); border-color: var(--borde); }
 .btn--enlace { background: none; border: none; color: var(--azul); height: auto; padding: 0; font-weight: 600; }
 .btn--enlace:hover { text-decoration: underline; }
