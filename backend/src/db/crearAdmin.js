@@ -4,7 +4,7 @@
 // todavía no tiene ningún administrador, así que no cambia nada en una base que ya está en uso.
 // - Al arrancar el servidor, si esas variables están definidas.
 // - A mano: `npm run crear-admin` dentro de backend/.
-const bcrypt = require('bcryptjs');
+const { cifrarContrasena } = require('../config/contrasenas');
 const db = require('../config/db');
 
 const crearAdminInicial = async () => {
@@ -17,7 +17,7 @@ const crearAdminInicial = async () => {
   const { rows } = await db.query("SELECT 1 FROM usuario WHERE rol = 'ADM' LIMIT 1");
   if (rows.length) return { creado: false, motivo: 'Ya existe un administrador' };
 
-  const hash = await bcrypt.hash(password, 10);
+  const hash = await cifrarContrasena(password);
   await db.query(
     `INSERT INTO usuario (nombre, email, password_hash, rol, activo) VALUES ($1, $2, $3, 'ADM', true)`,
     [nombre, email, hash]
