@@ -19,6 +19,9 @@ const almacenamientoRoutes = require('./routes/almacenamiento.routes');
 const bandejaRevisorRoutes = require('./routes/bandejaRevisor.routes');
 
 const app = express();
+// La API corre detrás del proxy de Railway: req.ip toma la IP real del cliente
+// (la usa el límite de intentos de inicio de sesión).
+app.set('trust proxy', 1);
 // CORS_ORIGIN: orígenes permitidos separados por coma (por ejemplo la URL del frontend).
 // Sin definir, se acepta cualquier origen (desarrollo).
 const origenes = (process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);

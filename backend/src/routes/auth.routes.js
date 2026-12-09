@@ -4,6 +4,7 @@ const { cifrarContrasena, necesitaRecifrar } = require('../config/contrasenas');
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 const { verificarToken, revocarToken } = require('../middleware/auth.middleware');
+const { verificarIntentos, registrarFallo, limpiarFallos } = require('../middleware/limiteIntentos');
 
 const router = express.Router();
 
@@ -12,7 +13,7 @@ const CAMPOS_USUARIO = `u.id, u.nombre, u.email, u.rol, u.cargo, u.area, u.area_
        u.debe_cambiar_password`;
 
 // 1. POST /api/v1/auth/login (Público)
-router.post('/login', async (req, res) => {
+router.post('/login', verificarIntentos, async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
@@ -25,13 +26,17 @@ router.post('/login', async (req, res) => {
     );
 
     if (rows.length === 0 || !rows[0].activo) {
+      registrarFallo(req);
       return res.status(401).json({ ok: false, error: 'Credenciales inválidas o usuario inactivo' });
     }
 
     const valido = await bcrypt.compare(password, rows[0].password_hash);
     if (!valido) {
+      registrarFallo(req);
       return res.status(401).json({ ok: false, error: 'Credenciales inválidas' });
     }
+
+    limpiarFallos(req);
 
     const token = jwt.sign(
       { id: rows[0].id, rol: rows[0].rol },
