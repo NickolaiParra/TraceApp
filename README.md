@@ -83,6 +83,13 @@ Cada petición a la API pasa por el mismo camino: `verificarToken` comprueba el 
 
 El control de acceso por rol (RBAC) se aplica en el backend mediante JWT con revocación al cerrar sesión. Las respuestas se filtran según quién consulta, de modo que la agencia no recibe datos personales del equipo de Allianz ni las notas privadas de los revisores (Ley 1581 de 2012, ISO/IEC 27001:2022).
 
+### Por qué este stack
+
+- **Express y no NestJS.** El plazo era corto y el equipo pequeño. Express es liviano, se monta rápido y casi todos lo conocíamos. La sesión y los roles se resuelven con dos middlewares, y las rutas, los middlewares y los servicios están en carpetas separadas, así que se puede pasar a NestJS por partes si el sistema crece.
+- **Railway y no un servidor propio con Docker.** No teníamos un servidor disponible y el plazo era de días. Railway despliega desde GitHub con cada merge a `main` y pone el TLS. El código no depende de Railway: corre en cualquier servidor con Node.js (ver [Sin Railway](#sin-railway)).
+- **Neon.** Es PostgreSQL estándar y el plan gratuito alcanza para el proyecto. Para pasar a una PostgreSQL propia se exporta con `pg_dump`, se importa en la nueva base y se cambia `DATABASE_URL`, sin tocar el código.
+- **Disco o S3 y no MinIO.** MinIO pide otro servidor que montar y mantener, y no teníamos dónde. El almacenamiento está detrás de `backend/src/services/almacenamiento.js`: en Railway usa el volumen `/data` y con `STORAGE_DRIVER=s3` usa cualquier servicio compatible con S3. Como el cliente acepta un endpoint propio (`STORAGE_ENDPOINT`), MinIO funciona cambiando solo las variables.
+
 El backend corre localmente en `http://localhost:4000` (`npm run dev` dentro de `backend/`) y se conecta directamente a la base de datos compartida en Neon. Solo se distribuye por canal interno el archivo `.env` con las credenciales y parámetros de conexión requeridos. Las variables disponibles están en `backend/.env.example`.
 
 Al arrancar, el backend aplica las migraciones pendientes de `backend/src/db/migraciones` (también con `npm run migrar`). Cada migración se registra en la tabla `schema_migracion` y se aplica una sola vez. Las migraciones solo agregan tablas y columnas; no borran datos de la base compartida. En una base vacía, la migración `000_esquema_base` crea primero el esquema completo.
