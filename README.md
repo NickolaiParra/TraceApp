@@ -152,6 +152,32 @@ Reglas que aplica el servidor:
 - Las cuentas nuevas y las que tienen la contraseña restablecida por el administrador quedan marcadas con `debe_cambiar_password`: al ingresar, la persona debe elegir una contraseña propia. Cada usuario puede cambiar la suya desde el menú.
 - Los errores de validación responden `400` con `errores` por campo, por ejemplo `{ ok: false, error: "Revisa los campos marcados", errores: { prefijo: "…" } }`.
 
+## Seguridad
+
+Estos son los controles que aplica el backend y el requisito no funcional del Hito 1 que cubre cada uno:
+
+| Control | Cómo funciona | Requisito |
+|---|---|---|
+| Filtro por rol | Cada ruta declara qué roles la usan (`permitirRoles`). La agencia recibe 403 en notas internas, revisiones y borrador de ajustes, y el solicitante no ve el chat con la agencia. | RNF-01 |
+| Anonimización ante la agencia | Los nombres del personal de Allianz llegan como "Cliente Allianz" y sin correos ni cargos. | RNF-02 (Ley 1581 de 2012) |
+| Bitácora de solo inserción | Un trigger rechaza UPDATE, DELETE y TRUNCATE sobre `evento_tarea`, y una tarea con historial no se puede borrar. Las fechas las pone la base, no el cliente. Si un evento quedó mal, se corrige insertando otro que lo compense. | RNF-03 |
+| Contraseñas | bcrypt con costo 12. Las cuentas con un hash más débil se actualizan solas la próxima vez que la persona ingresa. Las cuentas nuevas y las restablecidas deben cambiar la contraseña al entrar. | RNF-07 |
+| Sesiones | JWT de 8 horas. Al cerrar sesión el token queda revocado en la base, así que no sirve aunque no haya vencido. | RNF-07 |
+| Límite de intentos | Después de 5 intentos fallidos con el mismo correo, o 20 desde la misma IP, el inicio de sesión responde 429 durante 15 minutos. | RNF-07 (OWASP ASVS) |
+| Cabeceras HTTP | `X-Content-Type-Options`, `X-Frame-Options`, `Content-Security-Policy`, `Referrer-Policy`, `Strict-Transport-Security` y `Cache-Control: no-store` en todas las respuestas. | RNF-07 (OWASP ASVS) |
+| Aviso de tratamiento de datos | La pantalla de inicio de sesión enlaza la Ley 1581 de 2012. | RNF-02 |
+
+### Pruebas de roles
+
+`backend/test/roles.test.js` crea un área, un tipo de entregable, una cuenta de cada rol y una tarea, y revisa que la agencia no reciba nombres, correos ni notas internas de Allianz y que cada rol quede fuera de las rutas que no le tocan. Corren contra una API en marcha con una base local:
+
+```
+cd backend
+ADMIN_EMAIL=admin@traceapp.local ADMIN_PASSWORD=<clave> npm run test:roles
+```
+
+Por defecto apuntan a `http://localhost:4000/api/v1` (se cambia con `API_URL`). Como crean datos, se niegan a correr contra una URL que no sea local, para no llenar la base compartida.
+
 ## Despliegue en Railway (paso a paso)
 
 TraceApp se despliega como dos servicios del mismo repositorio: la API (`backend/`) y el frontend (`frontend/`). Se necesita una base PostgreSQL propia. En una base vacía, la API crea todas las tablas al arrancar por primera vez, así que no hay que correr scripts SQL a mano.
