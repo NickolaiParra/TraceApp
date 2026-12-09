@@ -55,6 +55,32 @@ Una tarea también puede terminar como `rechazada` (la agencia la devuelve antes
 | Archivos | URLs prefirmadas: disco local en desarrollo o cualquier servicio compatible con S3 (MinIO, R2, AWS S3) |
 | Despliegue | Railway: API y frontend como dos servicios, volumen para archivos y TLS automático (ver [Despliegue en Railway](#despliegue-en-railway-paso-a-paso)) |
 
+```mermaid
+flowchart LR
+    N["Navegador<br/>(Allianz, agencia,<br/>jefe de área, solicitante)"]
+    W["Frontend<br/>React + Vite"]
+    A["API REST /api/v1<br/>Node.js + Express"]
+    D[("PostgreSQL<br/>Neon o local")]
+    F[("Archivos<br/>volumen /data o S3")]
+
+    N --> W
+    W -- "JSON + token JWT" --> A
+    A -- "SQL (pg)" --> D
+    W -. "subida y descarga<br/>con URL prefirmada" .-> F
+    A -- "firma las URL" --> F
+```
+
+Cada petición a la API pasa por el mismo camino: `verificarToken` comprueba el JWT, que la sesión no esté revocada y que la cuenta siga activa; `permitirRoles` deja pasar solo a los roles de esa ruta; y la ruta arma la respuesta según quién consulta. Los nombres del personal de Allianz se cambian por "Cliente Allianz" cuando consulta la agencia (`enmascararNombre`). Los archivos no pasan por la base: la API registra la versión en la tabla `archivo` y devuelve una URL firmada con la que el navegador sube o descarga el contenido.
+
+| Carpeta | Contenido |
+|---|---|
+| `backend/src/routes/` | Una ruta por módulo de la API (tareas, revisiones, archivos, usuarios, áreas, indicadores…) |
+| `backend/src/middleware/` | Sesión y roles, límite de intentos de inicio de sesión y cabeceras de seguridad |
+| `backend/src/db/migraciones/` | Migraciones numeradas que se aplican solas al arrancar |
+| `backend/src/services/` | Almacenamiento de archivos (local o S3) y notificaciones |
+| `frontend/src/views/` | Pantallas por rol: `allianz/`, `agencia/`, `jefe/`, `solicitante/` y `comun/` |
+| `frontend/src/services/` | Acceso a la API (`apiReal.js`) y modo demostración con datos de ejemplo (`apiDemo.js`) |
+
 El control de acceso por rol (RBAC) se aplica en el backend mediante JWT con revocación al cerrar sesión. Las respuestas se filtran según quién consulta, de modo que la agencia no recibe datos personales del equipo de Allianz ni las notas privadas de los revisores (Ley 1581 de 2012, ISO/IEC 27001:2022).
 
 El backend corre localmente en `http://localhost:4000` (`npm run dev` dentro de `backend/`) y se conecta directamente a la base de datos compartida en Neon. Solo se distribuye por canal interno el archivo `.env` con las credenciales y parámetros de conexión requeridos. Las variables disponibles están en `backend/.env.example`.
