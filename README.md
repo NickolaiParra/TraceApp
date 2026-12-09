@@ -270,6 +270,7 @@ TraceApp/
 
 - [Hito 1](docs/Hito%201.pdf): diagnóstico del problema, alineación estratégica (SAM), gobernanza (COBIT 2019 y matriz RACI), Balanced Scorecard, procesos As-Is y To-Be, product backlog con 34 historias de usuario y matriz de requerimientos no funcionales.
 - [Hito 2](docs/Hito%202.pdf): prototipo de alta fidelidad en Figma, arquitectura de frontend, evaluación heurística de Nielsen, validación con usuarios (RITE), auditoría de accesibilidad WCAG, esquema de datos y mapa de la API.
+- [Deuda técnica del MVP](docs/deuda-tecnica.md): requisitos no funcionales que no se cumplen del todo, detalles de implementación por mejorar y funcionalidad pendiente.
 - [Prototipo interactivo en Figma](https://www.figma.com/proto/mftvPfQjsGRtsRLp54dZ3T/TraceApp--copia-?node-id=2005-4648&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=2005%3A4648&show-proto-sidebar=1)
 
 ## Equipo
