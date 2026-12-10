@@ -55,7 +55,40 @@ Una tarea también puede terminar como `rechazada` (la agencia la devuelve antes
 | Archivos | URLs prefirmadas: disco local en desarrollo o cualquier servicio compatible con S3 (MinIO, R2, AWS S3) |
 | Despliegue | Railway: API y frontend como dos servicios, volumen para archivos y TLS automático (ver [Despliegue en Railway](#despliegue-en-railway-paso-a-paso)) |
 
+```mermaid
+flowchart LR
+    N["Navegador<br/>(Allianz, agencia,<br/>jefe de área, solicitante)"]
+    W["Frontend<br/>React + Vite"]
+    A["API REST /api/v1<br/>Node.js + Express"]
+    D[("PostgreSQL<br/>Neon o local")]
+    F[("Archivos<br/>volumen /data o S3")]
+
+    N --> W
+    W -- "JSON + token JWT" --> A
+    A -- "SQL (pg)" --> D
+    W -. "subida y descarga<br/>con URL prefirmada" .-> F
+    A -- "firma las URL" --> F
+```
+
+Cada petición a la API pasa por el mismo camino: `verificarToken` comprueba el JWT, que la sesión no esté revocada y que la cuenta siga activa; `permitirRoles` deja pasar solo a los roles de esa ruta; y la ruta arma la respuesta según quién consulta. Los nombres del personal de Allianz se cambian por "Cliente Allianz" cuando consulta la agencia (`enmascararNombre`). Los archivos no pasan por la base: la API registra la versión en la tabla `archivo` y devuelve una URL firmada con la que el navegador sube o descarga el contenido.
+
+| Carpeta | Contenido |
+|---|---|
+| `backend/src/routes/` | Una ruta por módulo de la API (tareas, revisiones, archivos, usuarios, áreas, indicadores…) |
+| `backend/src/middleware/` | Sesión y roles, límite de intentos de inicio de sesión y cabeceras de seguridad |
+| `backend/src/db/migraciones/` | Migraciones numeradas que se aplican solas al arrancar |
+| `backend/src/services/` | Almacenamiento de archivos (local o S3) y notificaciones |
+| `frontend/src/views/` | Pantallas por rol: `allianz/`, `agencia/`, `jefe/`, `solicitante/` y `comun/` |
+| `frontend/src/services/` | Acceso a la API (`apiReal.js`) y modo demostración con datos de ejemplo (`apiDemo.js`) |
+
 El control de acceso por rol (RBAC) se aplica en el backend mediante JWT con revocación al cerrar sesión. Las respuestas se filtran según quién consulta, de modo que la agencia no recibe datos personales del equipo de Allianz ni las notas privadas de los revisores (Ley 1581 de 2012, ISO/IEC 27001:2022).
+
+### Por qué este stack
+
+- **Express y no NestJS.** El plazo era corto y el equipo pequeño. Express es liviano, se monta rápido y casi todos lo conocíamos. La sesión y los roles se resuelven con dos middlewares, y las rutas, los middlewares y los servicios están en carpetas separadas, así que se puede pasar a NestJS por partes si el sistema crece.
+- **Railway y no un servidor propio con Docker.** No teníamos un servidor disponible y el plazo era de días. Railway despliega desde GitHub con cada merge a `main` y pone el TLS. El código no depende de Railway: corre en cualquier servidor con Node.js (ver [Sin Railway](#sin-railway)).
+- **Neon.** Es PostgreSQL estándar y el plan gratuito alcanza para el proyecto. Para pasar a una PostgreSQL propia se exporta con `pg_dump`, se importa en la nueva base y se cambia `DATABASE_URL`, sin tocar el código.
+- **Disco o S3 y no MinIO.** MinIO pide otro servidor que montar y mantener, y no teníamos dónde. El almacenamiento está detrás de `backend/src/services/almacenamiento.js`: en Railway usa el volumen `/data` y con `STORAGE_DRIVER=s3` usa cualquier servicio compatible con S3. Como el cliente acepta un endpoint propio (`STORAGE_ENDPOINT`), MinIO funciona cambiando solo las variables.
 
 El backend corre localmente en `http://localhost:4000` (`npm run dev` dentro de `backend/`) y se conecta directamente a la base de datos compartida en Neon. Solo se distribuye por canal interno el archivo `.env` con las credenciales y parámetros de conexión requeridos. Las variables disponibles están en `backend/.env.example`.
 
@@ -125,6 +158,32 @@ Reglas que aplica el servidor:
 - El historial lo consultan todos los roles: la agencia no ve notas internas ni envíos a revisores, y el solicitante tampoco ve el chat.
 - Las cuentas nuevas y las que tienen la contraseña restablecida por el administrador quedan marcadas con `debe_cambiar_password`: al ingresar, la persona debe elegir una contraseña propia. Cada usuario puede cambiar la suya desde el menú.
 - Los errores de validación responden `400` con `errores` por campo, por ejemplo `{ ok: false, error: "Revisa los campos marcados", errores: { prefijo: "…" } }`.
+
+## Seguridad
+
+Estos son los controles que aplica el backend y el requisito no funcional del Hito 1 que cubre cada uno:
+
+| Control | Cómo funciona | Requisito |
+|---|---|---|
+| Filtro por rol | Cada ruta declara qué roles la usan (`permitirRoles`). La agencia recibe 403 en notas internas, revisiones y borrador de ajustes, y el solicitante no ve el chat con la agencia. | RNF-01 |
+| Anonimización ante la agencia | Los nombres del personal de Allianz llegan como "Cliente Allianz" y sin correos ni cargos. | RNF-02 (Ley 1581 de 2012) |
+| Bitácora de solo inserción | Un trigger rechaza UPDATE, DELETE y TRUNCATE sobre `evento_tarea`, y una tarea con historial no se puede borrar. Las fechas las pone la base, no el cliente. Si un evento quedó mal, se corrige insertando otro que lo compense. | RNF-03 |
+| Contraseñas | bcrypt con costo 12. Las cuentas con un hash más débil se actualizan solas la próxima vez que la persona ingresa. Las cuentas nuevas y las restablecidas deben cambiar la contraseña al entrar. | RNF-07 |
+| Sesiones | JWT de 8 horas. Al cerrar sesión el token queda revocado en la base, así que no sirve aunque no haya vencido. | RNF-07 |
+| Límite de intentos | Después de 5 intentos fallidos con el mismo correo, o 20 desde la misma IP, el inicio de sesión responde 429 durante 15 minutos. | RNF-07 (OWASP ASVS) |
+| Cabeceras HTTP | `X-Content-Type-Options`, `X-Frame-Options`, `Content-Security-Policy`, `Referrer-Policy`, `Strict-Transport-Security` y `Cache-Control: no-store` en todas las respuestas. | RNF-07 (OWASP ASVS) |
+| Aviso de tratamiento de datos | La pantalla de inicio de sesión enlaza la Ley 1581 de 2012. | RNF-02 |
+
+### Pruebas de roles
+
+`backend/test/roles.test.js` crea un área, un tipo de entregable, una cuenta de cada rol y una tarea, y revisa que la agencia no reciba nombres, correos ni notas internas de Allianz y que cada rol quede fuera de las rutas que no le tocan. Corren contra una API en marcha con una base local:
+
+```
+cd backend
+ADMIN_EMAIL=admin@traceapp.local ADMIN_PASSWORD=<clave> npm run test:roles
+```
+
+Por defecto apuntan a `http://localhost:4000/api/v1` (se cambia con `API_URL`). Como crean datos, se niegan a correr contra una URL que no sea local, para no llenar la base compartida.
 
 ## Despliegue en Railway (paso a paso)
 
@@ -218,6 +277,7 @@ TraceApp/
 
 - [Hito 1](docs/Hito%201.pdf): diagnóstico del problema, alineación estratégica (SAM), gobernanza (COBIT 2019 y matriz RACI), Balanced Scorecard, procesos As-Is y To-Be, product backlog con 34 historias de usuario y matriz de requerimientos no funcionales.
 - [Hito 2](docs/Hito%202.pdf): prototipo de alta fidelidad en Figma, arquitectura de frontend, evaluación heurística de Nielsen, validación con usuarios (RITE), auditoría de accesibilidad WCAG, esquema de datos y mapa de la API.
+- [Deuda técnica del MVP](docs/deuda-tecnica.md): requisitos no funcionales que no se cumplen del todo, detalles de implementación por mejorar y funcionalidad pendiente.
 - [Prototipo interactivo en Figma](https://www.figma.com/proto/mftvPfQjsGRtsRLp54dZ3T/TraceApp--copia-?node-id=2005-4648&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=2005%3A4648&show-proto-sidebar=1)
 
 ## Equipo
