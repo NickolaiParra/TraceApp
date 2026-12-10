@@ -1,6 +1,6 @@
 const express = require('express');
 const crypto = require('crypto');
-const bcrypt = require('bcryptjs');
+const { cifrarContrasena } = require('../config/contrasenas');
 const db = require('../config/db');
 const { verificarToken, permitirRoles, enmascararNombre } = require('../middleware/auth.middleware');
 
@@ -104,7 +104,7 @@ router.post('/', async (req, res) => {
       return res.status(conflicto ? 409 : 400).json({ ok: false, error: 'Revisa los campos marcados', errores });
     }
 
-    const password_hash = await bcrypt.hash(password, 10);
+    const password_hash = await cifrarContrasena(password);
     const conArea = area; // obligatoria para REV y SOL, opcional para los demás
     const { rows } = await db.query(
       `INSERT INTO usuario (nombre, email, password_hash, rol, cargo, area, area_id, activo, debe_cambiar_password)
@@ -168,7 +168,7 @@ router.patch('/:id', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'El área es obligatoria para este rol', errores: { area_id: 'El área es obligatoria para este rol.' } });
     }
 
-    const password_hash = password !== undefined ? await bcrypt.hash(password, 10) : null;
+    const password_hash = password !== undefined ? await cifrarContrasena(password) : null;
     await db.query(
       `UPDATE usuario
        SET nombre        = COALESCE($1, nombre),
@@ -201,7 +201,7 @@ router.post('/:id/restablecer-password', async (req, res) => {
     }
     let temporal = '';
     for (let i = 0; i < 10; i++) temporal += LETRAS_CLAVE[crypto.randomInt(LETRAS_CLAVE.length)];
-    const hash = await bcrypt.hash(temporal, 10);
+    const hash = await cifrarContrasena(temporal);
     const { rowCount } = await db.query(
       'UPDATE usuario SET password_hash = $1, debe_cambiar_password = true WHERE id = $2',
       [hash, req.params.id]
